@@ -1,4 +1,4 @@
-export default {
+/* HaulMate V4 build */ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const reply = (data, status = 200) =>
