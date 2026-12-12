@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HaulMate</title>
+<style>
+body{margin:0;background:#101b29;color:white;font-family:Arial,sans-serif}
+header{background:#173b53;padding:22px;text-align:center}
+h1{margin:0;color:#62e2aa}
+main{padding:18px;max-width:480px;margin:auto}
+section{background:#203044;border-radius:14px;padding:17px;margin-bottom:16px}
+label{display:block;margin:12px 0 5px}
+input,select,button{width:100%;box-sizing:border-box;padding:13px;border-radius:9px;font-size:16px}
+input,select{border:1px solid #8895a2;background:white;color:#111}
+button{border:0;background:#62e2aa;color:#102020;font-weight:bold;margin-top:15px}
+small{color:#cbd5df}
+#status{margin-top:14px;color:#62e2aa}
+</style>
+</head>
+<body>
+<header>
+<h1>🚛 HaulMate</h1>
+<small>HGV Navigation · Prototype v0.1</small>
+</header>
+<main>
+<section>
+<h2>My Truck</h2>
+<label>Height (metres)</label>
+<input id="height" type="number" step="0.01" min="0">
+<label>Width (metres)</label>
+<input id="width" type="number" step="0.01" min="0">
+<label>Length (metres)</label>
+<input id="length" type="number" step="0.1" min="0">
+<label>Gross weight (tonnes)</label>
+<input id="weight" type="number" step="0.1" min="0">
+<button onclick="saveTruck()">Save Truck Profile</button>
+<div id="status"></div>
+</section>
+<section>
+<h2>Plan Journey</h2>
+<label>Destination</label>
+<input id="destination" placeholder="Enter postcode or address">
+<label>Choose your route</label>
+<select id="route">
+<option>Quickest</option>
+<option>Most direct</option>
+<option>Avoid all tolls</option>
+</select>
+<button onclick="plan()">Preview Journey</button>
+<p id="result"></p>
+</section>
+<section>
+<h2>Coming Next</h2>
+<p>🗺️ Moving HGV map</p>
+<p>🔊 Spoken road names and junctions</p>
+<p>🚦 Live traffic and rerouting</p>
+<p>🌉 Bridge and weight restrictions</p>
+</section>
+<small>TEST ONLY. This prototype does not calculate or validate HGV routes. Do not use it for driving navigation.</small>
+</main>
+<script>
+const fields=["height","width","length","weight"];
+fields.forEach(id=>{
+document.getElementById(id).value=localStorage.getItem("haulmate_"+id)||"";
+});
+function saveTruck(){
+for(const id of fields){
+const value=document.getElementById(id).value;
+if(!value||Number(value)<=0){
+document.getElementById("status").textContent="Enter all vehicle dimensions first.";
+return;
+}
+}
+fields.forEach(id=>localStorage.setItem("haulmate_"+id,document.getElementById(id).value));
+document.getElementById("status").textContent="✓ Truck profile saved on this device";
+}
+function plan(){
+const destination=document.getElementById("destination").value.trim();
+const route=document.getElementById("route").value;
+document.getElementById("result").textContent=destination?
+"Selected: "+route+" to "+destination+". Real HGV routing is not connected yet.":
+"Please enter a destination.";
+}
+</script>
+</body>
+</html>
