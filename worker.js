@@ -432,7 +432,247 @@ el("speak").onclick = () => {
     speechSynthesis.speak(speech);
   }
 };
+document.querySelector("header").firstChild.textContent = "🚛 HaulMate V3";
 
+let activeRoute = null;
+let activeParams = null;
+let tracking = null;
+let lastSpoken = "";
+let rerouting = false;
+let offRoute = 0;
+let lastReroute = 0;
+
+const originalGet = get;
+
+get = async function(path){
+  const data = await originalGet(path);
+  if(path.startsWith("/route?")){
+    activeRoute = data.routes?.[0] || null;
+    activeParams = new URLSearchParams(path.split("?")[1]);
+  }
+  return data;
+};
+
+const navButton = document.createElement("button");
+navButton.textContent = "Start navigation test";
+el("speak").after(navButton);
+
+const navInfo = document.createElement("div");
+navInfo.style.cssText = "padding:16px;font-size:22px;background:#203650;border-radius:10px";
+navInfo.hidden = true;
+navButton.after(navInfo);
+
+function speakNav(message){
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance(message);
+    voice.lang = "en-GB";
+    speechSynthesis.speak(voice);
+  }
+}
+
+el("plan").addEventListener("click",()=>{
+  stopNav();
+  activeRoute = null;
+  activeParams = null;
+});
+
+function stopNav(){
+  if(tracking !== null){
+    navigator.geolocation.clearWatch(tracking);
+  }
+  tracking = null;
+  navButton.textContent = "Start navigation test";
+  navInfo.hidden = true;
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+  }
+}
+
+navButton.onclick = ()=>{
+  if(tracking !== null){
+    stopNav();
+    return;
+  }
+
+  if(!activeRoute || !summary){
+    alert("Calculate your HGV route first");
+    return;
+  }
+
+  if(!confirm("Experimental navigation. Test while parked or as a passenger only.")) return;
+
+  navInfo.hidden = false;
+  navInfo.textContent = "Waiting for GPS";
+  navButton.textContent = "Stop navigation";
+  lastSpoken = "";
+  offRoute = 0;
+
+  speakNav("HaulMate navigation test started");
+
+  tracking = navigator.geolocation.watchPosition(async pos => {
+    if(tracking === null) return;
+
+    if(pos.coords.accuracy > 35){
+      navInfo.textContent = "Poor GPS signal. Guidance paused.";
+      return;
+    }
+
+    const current = L.latLng(
+      pos.coords.latitude,
+      pos.coords.longitude
+    );
+
+    if(marker) marker.remove();
+    marker = L.marker(current).addTo(map);
+    map.setView(current,16);
+
+    const points = activeRoute.legs.flatMap(
+      l => l.points.map(p =>
+        L.latLng(p.latitude,p.longitude))
+    );
+
+    let nearest = Infinity;
+    let progress = 0;
+    let total = 0;
+
+    for(let i=1;i<points.length;i++){
+      const a = points[i-1];
+      const b = points[i];
+      const scale = Math.cos(current.lat*Math.PI/180);
+      const x = (a.lng-current.lng)*scale;
+      const y = a.lat-current.lat;
+      const dx = (b.lng-a.lng)*scale;
+      const dy = b.lat-a.lat;
+      const t = Math.max(0,Math.min(1,
+        -(x*dx+y*dy)/(dx*dx+dy*dy||1)
+      ));
+
+      const projected = L.latLng(
+        a.lat+t*(b.lat-a.lat),
+        a.lng+t*(b.lng-a.lng)
+      );
+
+      const distance = current.distanceTo(projected);
+      const segment = a.distanceTo(b);
+
+      if(distance < nearest){
+        nearest = distance;
+        progress = total+t*segment;
+      }
+
+      total += segment;
+    }
+
+    if(nearest > 65){
+      offRoute++;
+      navInfo.textContent = "Off route. Guidance paused.";
+
+      if(offRoute >= 3 && !rerouting &&
+         Date.now()-lastReroute > 20000){
+
+        rerouting = true;
+        lastReroute = Date.now();
+        speakNav("Recalculating HGV route");
+
+        const session = tracking;
+
+        try{
+          const params = new URLSearchParams(activeParams);
+          params.set("a",current.lat+","+current.lng);
+
+          const data = await originalGet(
+            "/route?"+params.toString()
+          );
+
+          if(tracking !== session) return;
+
+          if(!data.routes?.[0]){
+            throw Error("No route");
+          }
+
+          activeRoute = data.routes[0];
+          activeParams = params;
+
+          if(line) line.remove();
+
+          line = L.polyline(
+            activeRoute.legs.flatMap(l =>
+              l.points.map(p =>
+                [p.latitude,p.longitude])
+            ),
+            {color:"#2463eb",weight:7}
+          ).addTo(map);
+
+          offRoute = 0;
+          lastSpoken = "";
+          navInfo.textContent = "New route calculated";
+
+        }catch(e){
+          navInfo.textContent =
+            "Rerouting failed. Stop safely and check route.";
+        }finally{
+          rerouting = false;
+        }
+      }
+      return;
+    }
+
+    offRoute = 0;
+
+    const remaining = Math.max(0,total-progress);
+    const miles = (remaining/1609.344).toFixed(1);
+
+    const minutes = Math.ceil(
+      activeRoute.summary.travelTimeInSeconds *
+      remaining / Math.max(total,1) / 60
+    );
+
+    const eta = new Date(
+      Date.now()+minutes*60000
+    ).toLocaleTimeString("en-GB",{
+      hour:"2-digit",minute:"2-digit"
+    });
+
+    const instructions =
+      activeRoute.guidance?.instructions || [];
+
+    const next = instructions.find(
+      i => i.routeOffsetInMeters >= progress
+    );
+
+    let message = "No upcoming instruction available";
+
+    if(next && next.message){
+      const distance = Math.max(
+        0,next.routeOffsetInMeters-progress
+      );
+
+      const yards = Math.round(distance/0.9144);
+
+      message = yards+" yards: "+next.message;
+
+      const key = next.routeOffsetInMeters+
+        ":"+(distance<70?"near":"ahead");
+
+      if(distance<400 && key!==lastSpoken){
+        lastSpoken = key;
+        speakNav(message);
+      }
+    }
+
+    navInfo.textContent = message+
+      " | "+miles+" miles remaining"+
+      " | Approx ETA "+eta;
+
+  },()=>{
+    navInfo.textContent = "GPS unavailable. Guidance paused.";
+  },{
+    enableHighAccuracy:true,
+    maximumAge:0,
+    timeout:15000
+  });
+};
 </script>
 </body>
 </html>`;
