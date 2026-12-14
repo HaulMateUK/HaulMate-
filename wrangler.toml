@@ -2,3 +2,4 @@ name = "haulmaterouting"
 main = "Navhaul-v5.js"
 compatibility_date = "2026-12-12"
 [previews]
+# Trigger V5 deployment
