@@ -780,7 +780,7 @@ const HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HaulM8 V6.1</title>
+<title>HaulM8 V6.2</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -829,13 +829,33 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 #truckHeight{margin:12px 0}
 #truckHeight small{display:block;margin:4px 0 8px}
 #truckHeight .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#truckCard [hidden]{display:none!important}
+#truckBar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#truckBar button{width:auto;margin:0}
+#truckSummary{font-size:17px;font-weight:700}
+#truckNote{color:#ffcd78}#truckNote.ok{color:#60efbe}
+#routeBar{margin:10px 12px;padding:12px;background:#142738;border-radius:12px}
+#routeBar[hidden],.full #routeBar{display:none}
+#startHint{color:#ffda92;font-size:14px;margin:5px 0}
+#drive{margin-bottom:0;font-size:20px}
+@media(min-width:850px){#routeBar{width:390px}}
+body.full{overflow:hidden}
+body.full #map{position:fixed;inset:0;width:100%;height:100vh;height:100dvh}
+body.full #hud{top:max(8px,env(safe-area-inset-top));padding:10px}
+body.full #exit{bottom:max(10px,env(safe-area-inset-bottom));margin:0}
+@media(orientation:landscape) and (max-height:540px){body.full #hud{right:auto;width:40%;font-size:14px}}
 </style>
 </head>
 <body>
-<header><strong><i>➤</i> HAULM8</strong><small>V6.1 &nbsp; / &nbsp; PRIVATE TEST</small></header>
+<header><strong><i>➤</i> HAULM8</strong><small>V6.2 &nbsp; / &nbsp; PRIVATE TEST</small></header>
 <div id="driveBanner">PARKED SETUP ONLY · GPS NOT STARTED</div>
 <div id="hud"><small id="progress">EXPERIMENTAL · USE APPROVED HGV NAV</small><div id="turn"></div><div id="lanes"></div><div id="trip"></div><div id="areaLabel"></div></div>
 <div id="map"></div>
+<section id="routeBar" hidden>
+<strong id="overview"></strong>
+<div id="startHint"></div>
+<button id="drive" disabled>Start</button>
+</section>
 
 <button id="exit">End test</button><div class="panel"><details class="card"><summary>Side roads &amp; signs</summary>
 <p>Red for mapped prohibitions or limits. Amber for conditions or warnings. This layer does not change routing. Zoom to street level for labels.</p>
@@ -848,7 +868,7 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 <div class="card">
 <h3>Plan your run</h3><div class="warning">Experimental. Set up while parked. Check truck dimensions, signs, bridge clearances and access independently. No verified bridge alerts.</div>
 <button id="gps">📍 Start GPS tracking</button>
-<button id="follow">🎯 Follow my wagon: ON</button>
+
 <label>Starting location</label>
 <input id="start" placeholder="Postcode or address">
 <label for="dest">Delivery gate or destination</label>
@@ -858,12 +878,13 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 <button id="plan">Calculate HGV route</button>
 <div id="status" role="status">Ready to plan</div>
 <p id="next">No route active</p>
-<button id="replay" disabled>Replay route while parked</button><button id="drive" disabled>Full-screen test · GPS required</button><button id="voice">🔊 Voice directions: ON</button>
+<button id="replay" disabled>Replay route while parked</button><button id="voice">🔊 Voice directions: ON</button>
 <button id="stop">Stop &amp; clear route</button>
 </div>
 
-<div class="card">
-<h3>🚛 My Truck</h3>
+<div class="card" id="truckCard">
+<div id="truckBar" hidden><div><strong>My Truck</strong><div id="truckSummary"></div></div><button id="editTruck" aria-controls="truckForm">Edit</button></div>
+<div id="truckForm"><h3>🚛 My Truck</h3>
 <label>Manufacturer</label>
 <select id="make">
 <option>Scania</option>
@@ -920,7 +941,8 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 </label>
 </div>
 <p><small>Enter actual vehicle and trailer dimensions. Do not rely on defaults.</small></p>
-<div id="conversion"></div><button id="save">Save truck profile</button>
+<div id="conversion"></div><button id="save">Save truck profile</button></div>
+<div id="truckNote" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card">
@@ -986,16 +1008,41 @@ L.tileLayer("/tiles/{z}/{x}/{y}.png",{
  maxZoom:19
 }).addTo(map).on("tileerror",()=>{say("progress","Map unavailable · use approved navigation");say("status","Map tiles unavailable · check connection")});
 
-let gps=null,gpsWatch=null,marker=null,routeLine=null,routePoints=[],instructions=[],destination=null,active=false,follow=true,voice=true,moving=false,calculating=false,lastReroute=0,lastPositionTime=0,generation=0;
+let gps=null,gpsWatch=null,marker=null,routeLine=null,routePoints=[],instructions=[],destination=null,active=false,voice=true,moving=false,calculating=false,lastReroute=0,lastPositionTime=0,generation=0;
 let gate=null,end=null,picking=false,confirmed='',offsets=[],sections=[],summary,misses=0,progress=0,lastCue='',good=false,watching=false;
 const fields=['make','colour','limiter','units','feet','inches','vehicleHeight','vehicleWidth','vehicleLength','tonnes','vehicleNumberOfAxles'];
 const input=id=>el(id==='tonnes'?'vehicleWeight':id);
-for(const k of fields){
- try{const value=localStorage.getItem('navhaul_'+k);if(value!==null)input(k).value=value}catch{}
+const profileKey='haulm8_truck_62';
+let restored=false;
+try{
+ const profile=JSON.parse(localStorage.getItem(profileKey));
+ restored=!!profile && fields.every(k=>typeof profile[k]==='string');
+ for(const k of fields){
+  const value=restored?profile[k]:localStorage.getItem('navhaul_'+k);
+  if(value!==null)input(k).value=value;
+ }
+}catch{}
+function truckNote(text,ok=false){
+ el('truckNote').classList.toggle('ok',ok);say('truckNote',text);
+}
+function truckView(compact,scroll=false){
+ el('truckForm').hidden=compact;el('truckBar').hidden=!compact;
+ if(compact){
+  const height=val('units')==='ft'?val('feet')+' ft '+val('inches')+' in':val('vehicleHeight')+' m';
+  say('truckSummary',height+' · '+val('vehicleWeight')+' t');
+ }
+ if(scroll)el('truckCard').scrollIntoView({block:'nearest'});
 }
 function saveProfile(report=true){
- try{for(const k of fields)localStorage.setItem('navhaul_'+k,input(k).value);
- if(report)setStatus('Truck saved on this device');}catch{setStatus('Storage disabled. Re-enter truck before each run.')}
+ try{
+  dims();
+  const data=JSON.stringify(Object.fromEntries(fields.map(k=>[k,input(k).value])));
+  localStorage.setItem(profileKey,data);
+  if(localStorage.getItem(profileKey)!==data)throw Error();
+ }catch{
+  truckView(false);truckNote('Unable to save on this device. Check browser storage and try again.');return;
+ }
+ truckNote('✓ Truck profile saved',true);truckView(true,report);
  updateMarker();
 }
 let replay=null,sim=0;
@@ -1065,9 +1112,12 @@ function message(s){say('next',s);say('turn',s);say('lanes','')}
 function silence(){window.speechSynthesis?.cancel()}
 function fresh(){return good && Date.now()-lastPositionTime<15000 && !document.hidden}
 function configure(){
- for(const id of [...fields,'start','dest','adr','abnormal','pin','pick','gps','save','follow','voice'])input(id).disabled=moving||calculating;
+ for(const id of [...fields,'start','dest','adr','abnormal','pin','pick','gps','save','editTruck','voice'])input(id).disabled=moving||calculating;
  el('plan').disabled=moving||calculating;
- el('replay').disabled=moving||!active||calculating;el('drive').disabled=moving||!active||calculating||!fresh();
+ el('replay').disabled=moving||!active||calculating;el('routeBar').hidden=!active;
+ const far=active&&fresh()&&distance(gps,routePoints[0])>100;
+ el('drive').disabled=moving||!active||calculating||!fresh()||far;
+ if(active)say('startHint',moving?'Setup locked while moving':calculating?'Calculating…':!fresh()?'Start GPS tracking and wait for a fresh position':far?'Replan from your current GPS location':'Private test · Check the route and entrance before starting');
  say('driveBanner',moving?'Moving · setup locked':'Private test · set up while parked');
 }
 function reset(clear=true){
@@ -1180,11 +1230,12 @@ async function plan(auto=false){
  blocked=gap>100||!instructions.length;
  active=!blocked;misses=progress=0;
  const warning='Road end '+gap+' m from pin · verify approach and gate';
+ say('overview',(summary.lengthInMeters/1609.344).toFixed(1)+' mi · '+Math.ceil(summary.travelTimeInSeconds/60)+' min before stops · '+(val('units')==='ft'?val('feet')+' ft '+val('inches')+' in':val('vehicleHeight')+' m')+' · '+val('vehicleWeight')+' t');
  say('gateInfo',warning);say('routeStatus',warning);say('trip',warning);
  setStatus((summary.lengthInMeters/1609.344).toFixed(1)+' miles · '+Math.ceil(summary.travelTimeInSeconds/60)+' min before stops. '+warning);
  message(gap>100?'Check pin · road end over 100 m away':!instructions.length?'Preview only · no directions':auto?'Route updated':'Review route while parked');
  if(auto&&blocked)speak('Guidance paused. Verify route when parked.');
- if(!auto){saveProfile(false);el('map').scrollIntoView()}
+ if(!auto){saveProfile(false);(active&&window.innerWidth>=850?el('routeBar'):el('map')).scrollIntoView()}
  }catch(e){if(token===generation){const s=e.name==='AbortError'?'Request timed out':e.message;setStatus(s);message('Guidance paused · '+s);if(auto)speak('Route unavailable. Guidance paused.')}}
  finally{clearTimeout(timer);if(token===generation){calculating=false;configure()}}
 }
@@ -1231,7 +1282,7 @@ function onPosition(pos){
  if(document.hidden||Date.now()-pos.timestamp>15000||!Number.isFinite(c.accuracy)||c.accuracy>40){pauseGPS('Weak or stale GPS · guidance paused');return}
  good=true;lastPositionTime=pos.timestamp;gpsAccuracy=c.accuracy;gps=[c.latitude,c.longitude];
  say('gpsStatus','GPS ±'+Math.ceil(c.accuracy)+' m');configure();updateMarker(Number.isFinite(c.heading)?c.heading:0);
- if(follow&&(full()||(!active&&!gate&&!picking&&!adding&&!el('loadRoads').closest('details').open)))map.setView(gps,17,{animate:false});
+ if(full()||(!active&&!gate&&!picking&&!adding&&!el('loadRoads').closest('details').open))map.setView(gps,17,{animate:false});
  guide();
 }
 function startGPS(fill=true){
@@ -1243,19 +1294,28 @@ function startGPS(fill=true){
 }
 async function awake(){try{if(full()&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
 el('drive').onclick=()=>{
- if(!active||moving||!fresh())return;
+ if(!active||moving||calculating||!fresh())return;
  if(distance(gps,routePoints[0])>100){setStatus('Start GPS and plan from your current position first');return}
  if(!confirm('Experimental. Set up while parked. Keep your usual sat nav. Never operate while moving. Check site access independently.'))return;
- document.body.classList.add('full');map.invalidateSize();map.setView(gps,17,{animate:false});awake();guide();
+ document.body.classList.add('full');map.invalidateSize();requestAnimationFrame(()=>map.invalidateSize({pan:false}));map.setView(gps,17,{animate:false});awake();guide();
 };
-el('save').onclick=()=>{try{dims();saveProfile()}catch(e){setStatus(e.message)}};
+el('save').onclick=()=>{
+ if(moving||calculating)return;
+ try{dims()}catch(e){truckNote(e.message);return}
+ saveProfile();
+};
+el('editTruck').onclick=()=>{
+ if(moving||calculating)return;
+ truckView(false);truckNote('');el('truckCard').scrollIntoView({block:'start'});
+};
+el('truckForm').addEventListener('input',()=>truckNote('Unsaved changes'));
 el('gps').onclick=()=>startGPS();el('plan').onclick=()=>plan();el('stop').onclick=el('exit').onclick=stop;
 el('voice').onclick=()=>{voice=!voice;silence();say('voice','Voice directions: '+(voice?'ON':'OFF'));if(voice)speak('Haul M eight voice on')};
-el('follow').onclick=()=>{follow=!follow;say('follow','Follow my wagon: '+(follow?'ON':'OFF'))};
 for(const k of [...fields,'start','dest','adr','abnormal'])input(k).oninput=()=>{reset(k==='dest');preview();setStatus('Check settings and calculate route')};
 setInterval(()=>{if(!replay&&good&&!fresh())pauseGPS('GPS stale · guidance paused')},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&replay)stop();else if(document.hidden)pauseGPS('App in background · wait for GPS');else awake()});
 preview();configure();
+if(restored){try{dims();truckView(true);truckNote('Saved on this device',true)}catch{truckNote('Check your truck details')}}
 const roads=L.layerGroup().addTo(map),notes=L.layerGroup().addTo(map);
 let zone,adding=false,localSigns=[];
 try{localSigns=JSON.parse(localStorage.getItem('hm6-signs')||'[]')}catch{}
@@ -1330,7 +1390,7 @@ showSigns();area();
 
 el('replay').onclick=()=>{
  if(!active||moving||full())return;
- document.body.classList.add('full');map.invalidateSize();
+ document.body.classList.add('full');map.invalidateSize();requestAnimationFrame(()=>map.invalidateSize({pan:false}));
  say('progress','SIMULATION · PARKED REPLAY · UP TO 8×');
  speak('Parked replay. Simulated positions.');
  sim=0;const length=offsets.at(-1);
@@ -1348,4 +1408,4 @@ el('replay').onclick=()=>{
 </script>
 </body>
 </html>`;
-// End HaulM8 V6.1
+// End HaulM8 V6.2
