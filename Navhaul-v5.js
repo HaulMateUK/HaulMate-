@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HaulM8 V6 • Install</title><style>body{max-width:470px;margin:7vh auto;padding:20px;color:#f6fafc;background:#0a1726;font:17px/1.5 system-ui}strong,small{color:#6de8be}small{letter-spacing:2px}a,button{display:block;box-sizing:border-box;width:100%;font:700 17px system-ui;color:#061e25;text-align:center;background:#6de8be;border:0;border-radius:13px;padding:16px;text-decoration:none;margin:12px 0}a{background:#d0e7ff}textarea{width:100%;font-size:16px;height:100px}p{color:#bdd1df}h1{line-height:1.1}#note{color:#6de8be}</style><small>HAULM8 &nbsp; / &nbsp; V6 PRIVATE TEST</small><h1>One file to update</h1><p>Open this file in Chrome. Copy the code, then open the existing GitHub editor.</p><button onclick="copyAll()">1 · Copy all V6 code</button><div role="status" id="note"></div><a href="https://github.com/HaulMateUK/HaulMate-/edit/V5-navigation/Navhaul-v5.js" target="_blank" rel="noopener">2 · Edit on GitHub</a><p>In the code area, select all the old text and paste once. Keep <strong>Navhaul-v5.js</strong> on <strong>V5-navigation</strong>. Choose <strong>Commit changes</strong> directly to that branch and confirm.</p><p>After deployment, look for HAULM8 V6. If V5 still appears, check the deployment before editing again.</p><a href="https://haulmaterouting.leemortimer89.workers.dev/" target="_blank" rel="noopener">3 · Open HaulM8</a><details id="more"><summary>Manual copy if needed</summary><textarea id="src" readonly spellcheck="false">export default {
+export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    const json = (data, status = 200) =&gt;
+    const json = (data, status = 200) =>
       Response.json(data, {
         status,
         headers: { "Cache-Control": "no-store" }
@@ -46,7 +46,7 @@
 
     if(url.pathname==="/gate"){
       const words=(p.get("words")||"").trim().toLowerCase();
-      if(words.length&gt;150 || !/^[\p{L}\p{M}-]+(?:\.[\p{L}\p{M}-]+){2}$/u.test(words))return json({error:"Check the three words"},400);
+      if(words.length>150 || !/^[\p{L}\p{M}-]+(?:\.[\p{L}\p{M}-]+){2}$/u.test(words))return json({error:"Check the three words"},400);
       if(!env.W3W_API_KEY)return json({error:"what3words lookup needs W3W_API_KEY. Paste latitude, longitude or tap the gate on the map."},503);
       try{
         const result=await fetch("https://api.what3words.com/v3/convert-to-coordinates?words="+encodeURIComponent(words),{headers:{"X-Api-Key":env.W3W_API_KEY},redirect:"error"});
@@ -58,7 +58,7 @@
     }
     if (url.pathname === "/search") {
       const q = (p.get("q") || "").trim();
-      if (!q || q.length &gt; 200)
+      if (!q || q.length > 200)
         return json({ error: "Enter a destination" }, 400);
 
       api = new URL(
@@ -72,11 +72,11 @@
       const a = p.get("a") || "";
       const b = p.get("b") || "";
 
-      const valid = s =&gt; {
+      const valid = s => {
         if (!/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(s))
           return false;
         const [lat, lon] = s.split(",").map(Number);
-        return Math.abs(lat) &lt;= 90 &amp;&amp; Math.abs(lon) &lt;= 180;
+        return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
       };
 
       if (!valid(a) || !valid(b))
@@ -103,7 +103,7 @@
 
       if(p.has("mph")){
         const mph=Number(p.get("mph"));
-        if(!Number.isInteger(mph)||mph&lt;50||mph&gt;56)return json({error:"Check limiter"},400);
+        if(!Number.isInteger(mph)||mph<50||mph>56)return json({error:"Check limiter"},400);
         options.vehicleMaxSpeed=String(Math.floor(mph*1.609344));
         options.sectionType="lanes";
       }
@@ -118,10 +118,10 @@
         ["vehicleNumberOfAxles", 20]
       ]) {
         const n = Number(p.get(name));
-        if (!Number.isFinite(n) || n &lt;= 0 || n &gt; max)
+        if (!Number.isFinite(n) || n <= 0 || n > max)
           return json({ error: "Check " + name }, 400);
-        if(name==="vehicleWeight" &amp;&amp; (n&lt;1000 || !Number.isInteger(n))) return json({error:"Use whole kilograms, e.g. 44000 for 44 tonnes"},400);
-        if(name==="vehicleNumberOfAxles" &amp;&amp; !Number.isInteger(n)) return json({error:"Use whole axles"},400);
+        if(name==="vehicleWeight" && (n<1000 || !Number.isInteger(n))) return json({error:"Use whole kilograms, e.g. 44000 for 44 tonnes"},400);
+        if(name==="vehicleNumberOfAxles" && !Number.isInteger(n)) return json({error:"Use whole axles"},400);
         api.searchParams.set(name, String(n));
       }
 
@@ -138,7 +138,7 @@
 
     try {
       let response = await fetch(api);
-      if([400,403].includes(response.status)&amp;&amp;api.searchParams.has("sectionType")){
+      if([400,403].includes(response.status)&&api.searchParams.has("sectionType")){
         api.searchParams.delete("sectionType");
         response=await fetch(api);
       }
@@ -159,14 +159,14 @@
   }
 };
 
-const V5 = `&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;head&gt;
-&lt;meta charset="UTF-8"&gt;
-&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
-&lt;title&gt;HaulM8 V5.1&lt;/title&gt;
-&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
-&lt;style&gt;
+const V5 = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HaulM8 V5.1</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
 *{box-sizing:border-box}
 body{margin:0;background:#101c2e;color:white;font-family:Arial,sans-serif}
 header{background:#172b45;padding:15px;text-align:center}
@@ -192,149 +192,149 @@ label{display:block;font-size:14px;margin-top:7px}
 .row{display:flex;align-items:center;gap:10px}
 .row input[type=checkbox]{width:auto;transform:scale(1.3)}
 h3{margin:8px 0 12px}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;
-&lt;h1&gt;🚛 HAULM8&lt;/h1&gt;
-&lt;small&gt;Intelligence in Motion · V5.1 Experimental&lt;/small&gt;
-&lt;/header&gt;
+</style>
+</head>
+<body>
+<header>
+<h1>🚛 HAULM8</h1>
+<small>Intelligence in Motion · V5.1 Experimental</small>
+</header>
 
-&lt;div id="driveBanner"&gt;PARKED SETUP ONLY · GPS NOT STARTED&lt;/div&gt;
-&lt;div id="map"&gt;&lt;/div&gt;
+<div id="driveBanner">PARKED SETUP ONLY · GPS NOT STARTED</div>
+<div id="map"></div>
 
-&lt;div class="panel"&gt;
-&lt;div class="card"&gt;
-&lt;h3&gt;Navigation&lt;/h3&gt;
-&lt;p class="warning"&gt;
+<div class="panel">
+<div class="card">
+<h3>Navigation</h3>
+<p class="warning">
 EXPERIMENTAL SOFTWARE. Not verified for road navigation.
 Use approved HGV navigation and road signs.
 Set up while parked. Do not touch the phone while driving.
-&lt;/p&gt;
-&lt;button id="gps"&gt;📍 Start GPS tracking&lt;/button&gt;
-&lt;button id="follow"&gt;🎯 Follow my wagon: ON&lt;/button&gt;
-&lt;label&gt;Starting location&lt;/label&gt;
-&lt;input id="start" placeholder="Postcode or address"&gt;
-&lt;label&gt;Destination&lt;/label&gt;
-&lt;input id="dest" placeholder="Postcode or address"&gt;
-&lt;button id="plan"&gt;Calculate HGV route&lt;/button&gt;
-&lt;div id="status" role="status"&gt;Ready to plan&lt;/div&gt;
-&lt;p id="next"&gt;No route active&lt;/p&gt;
-&lt;button id="voice"&gt;🔊 Voice directions: ON&lt;/button&gt;
-&lt;button id="stop"&gt;Stop navigation&lt;/button&gt;
-&lt;/div&gt;
+</p>
+<button id="gps">📍 Start GPS tracking</button>
+<button id="follow">🎯 Follow my wagon: ON</button>
+<label>Starting location</label>
+<input id="start" placeholder="Postcode or address">
+<label>Destination</label>
+<input id="dest" placeholder="Postcode or address">
+<button id="plan">Calculate HGV route</button>
+<div id="status" role="status">Ready to plan</div>
+<p id="next">No route active</p>
+<button id="voice">🔊 Voice directions: ON</button>
+<button id="stop">Stop navigation</button>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;🚛 My Truck&lt;/h3&gt;
-&lt;label&gt;Manufacturer&lt;/label&gt;
-&lt;select id="make"&gt;
-&lt;option&gt;Scania&lt;/option&gt;
-&lt;option&gt;Volvo&lt;/option&gt;
-&lt;option&gt;DAF&lt;/option&gt;
-&lt;option&gt;Iveco&lt;/option&gt;
-&lt;option&gt;Mercedes-Benz&lt;/option&gt;
-&lt;option&gt;MAN&lt;/option&gt;
-&lt;option&gt;Other&lt;/option&gt;
-&lt;/select&gt;
+<div class="card">
+<h3>🚛 My Truck</h3>
+<label>Manufacturer</label>
+<select id="make">
+<option>Scania</option>
+<option>Volvo</option>
+<option>DAF</option>
+<option>Iveco</option>
+<option>Mercedes-Benz</option>
+<option>MAN</option>
+<option>Other</option>
+</select>
 
-&lt;label&gt;Truck colour&lt;/label&gt;
-&lt;select id="colour"&gt;
-&lt;option value="#2463eb"&gt;Blue&lt;/option&gt;
-&lt;option value="#ffffff"&gt;White&lt;/option&gt;
-&lt;option value="#ed3434"&gt;Red&lt;/option&gt;
-&lt;option value="#111111"&gt;Black&lt;/option&gt;
-&lt;option value="#f2cf31"&gt;Yellow&lt;/option&gt;
-&lt;option value="#29a55a"&gt;Green&lt;/option&gt;
-&lt;option value="#aaaaaa"&gt;Silver&lt;/option&gt;
-&lt;option value="#ef8a25"&gt;Orange&lt;/option&gt;
-&lt;/select&gt;
+<label>Truck colour</label>
+<select id="colour">
+<option value="#2463eb">Blue</option>
+<option value="#ffffff">White</option>
+<option value="#ed3434">Red</option>
+<option value="#111111">Black</option>
+<option value="#f2cf31">Yellow</option>
+<option value="#29a55a">Green</option>
+<option value="#aaaaaa">Silver</option>
+<option value="#ef8a25">Orange</option>
+</select>
 
-&lt;label&gt;Maximum cruising speed&lt;/label&gt;
-&lt;select id="limiter"&gt;
-&lt;option value="50"&gt;50 mph&lt;/option&gt;
-&lt;option value="51"&gt;51 mph&lt;/option&gt;
-&lt;option value="52"&gt;52 mph&lt;/option&gt;
-&lt;option value="53"&gt;53 mph&lt;/option&gt;
-&lt;option value="54"&gt;54 mph&lt;/option&gt;
-&lt;option value="55"&gt;55 mph&lt;/option&gt;
-&lt;option value="56"&gt;56 mph&lt;/option&gt;
-&lt;/select&gt;
+<label>Maximum cruising speed</label>
+<select id="limiter">
+<option value="50">50 mph</option>
+<option value="51">51 mph</option>
+<option value="52">52 mph</option>
+<option value="53">53 mph</option>
+<option value="54">54 mph</option>
+<option value="55">55 mph</option>
+<option value="56">56 mph</option>
+</select>
 
-&lt;div class="grid"&gt;
-&lt;label&gt;Height (m)
-&lt;input id="vehicleHeight" type="number" step="0.01" min="0" placeholder="4.5"&gt;
-&lt;/label&gt;
-&lt;label&gt;Width (m)
-&lt;input id="vehicleWidth" type="number" step="0.01" min="0" placeholder="2.55"&gt;
-&lt;/label&gt;
-&lt;label&gt;Length (m)
-&lt;input id="vehicleLength" type="number" step="0.1" min="0" placeholder="16.5"&gt;
-&lt;/label&gt;
-&lt;label&gt;Gross weight (kg) · 44 t = 44,000 kg
-&lt;input id="vehicleWeight" type="number" min="1000" placeholder="44000"&gt;
-&lt;/label&gt;
-&lt;label&gt;Axles
-&lt;input id="vehicleNumberOfAxles" type="number" min="1" placeholder="6"&gt;
-&lt;/label&gt;
-&lt;/div&gt;
-&lt;p&gt;&lt;small&gt;Enter actual vehicle and trailer dimensions. Do not rely on defaults.&lt;/small&gt;&lt;/p&gt;
-&lt;button id="save"&gt;Save truck profile&lt;/button&gt;
-&lt;/div&gt;
+<div class="grid">
+<label>Height (m)
+<input id="vehicleHeight" type="number" step="0.01" min="0" placeholder="4.5">
+</label>
+<label>Width (m)
+<input id="vehicleWidth" type="number" step="0.01" min="0" placeholder="2.55">
+</label>
+<label>Length (m)
+<input id="vehicleLength" type="number" step="0.1" min="0" placeholder="16.5">
+</label>
+<label>Gross weight (kg) · 44 t = 44,000 kg
+<input id="vehicleWeight" type="number" min="1000" placeholder="44000">
+</label>
+<label>Axles
+<input id="vehicleNumberOfAxles" type="number" min="1" placeholder="6">
+</label>
+</div>
+<p><small>Enter actual vehicle and trailer dimensions. Do not rely on defaults.</small></p>
+<button id="save">Save truck profile</button>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;Specialist Loads&lt;/h3&gt;
-&lt;div class="row"&gt;
-&lt;input id="abnormal" type="checkbox"&gt;
-&lt;label for="abnormal"&gt;Abnormal load&lt;/label&gt;
-&lt;/div&gt;
-&lt;div class="row"&gt;
-&lt;input id="adr" type="checkbox"&gt;
-&lt;label for="adr"&gt;ADR / Dangerous goods&lt;/label&gt;
-&lt;/div&gt;
+<div class="card">
+<h3>Specialist Loads</h3>
+<div class="row">
+<input id="abnormal" type="checkbox">
+<label for="abnormal">Abnormal load</label>
+</div>
+<div class="row">
+<input id="adr" type="checkbox">
+<label for="adr">ADR / Dangerous goods</label>
+</div>
 
-&lt;div id="specialFields" class="hidden"&gt;
-&lt;label&gt;UN number (if applicable)&lt;/label&gt;
-&lt;input id="un" placeholder="e.g. UN 1203"&gt;
-&lt;label&gt;ADR class&lt;/label&gt;
-&lt;select id="adrClass"&gt;
-&lt;option value=""&gt;Select class&lt;/option&gt;
-&lt;option&gt;1 Explosives&lt;/option&gt;
-&lt;option&gt;2 Gases&lt;/option&gt;
-&lt;option&gt;3 Flammable liquids&lt;/option&gt;
-&lt;option&gt;4 Flammable solids&lt;/option&gt;
-&lt;option&gt;5 Oxidising substances&lt;/option&gt;
-&lt;option&gt;6 Toxic or infectious substances&lt;/option&gt;
-&lt;option&gt;7 Radioactive material&lt;/option&gt;
-&lt;option&gt;8 Corrosives&lt;/option&gt;
-&lt;option&gt;9 Miscellaneous&lt;/option&gt;
-&lt;/select&gt;
-&lt;label&gt;Tunnel restriction code&lt;/label&gt;
-&lt;input id="tunnel" placeholder="From transport documentation"&gt;
-&lt;label&gt;Net explosive mass (kg), if applicable&lt;/label&gt;
-&lt;input id="nem" type="number" min="0" step="0.01"&gt;
-&lt;p class="warning"&gt;
+<div id="specialFields" class="hidden">
+<label>UN number (if applicable)</label>
+<input id="un" placeholder="e.g. UN 1203">
+<label>ADR class</label>
+<select id="adrClass">
+<option value="">Select class</option>
+<option>1 Explosives</option>
+<option>2 Gases</option>
+<option>3 Flammable liquids</option>
+<option>4 Flammable solids</option>
+<option>5 Oxidising substances</option>
+<option>6 Toxic or infectious substances</option>
+<option>7 Radioactive material</option>
+<option>8 Corrosives</option>
+<option>9 Miscellaneous</option>
+</select>
+<label>Tunnel restriction code</label>
+<input id="tunnel" placeholder="From transport documentation">
+<label>Net explosive mass (kg), if applicable</label>
+<input id="nem" type="number" min="0" step="0.01">
+<p class="warning">
 Specialist routing is NOT implemented.
 ADR tunnel restrictions, abnormal-load notifications,
 escorts and authorised routes require separate verification.
-&lt;/p&gt;
-&lt;/div&gt;
-&lt;/div&gt;
+</p>
+</div>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;Safety &amp; Status&lt;/h3&gt;
-&lt;p id="gpsStatus"&gt;GPS inactive&lt;/p&gt;
-&lt;p id="routeStatus"&gt;No active route&lt;/p&gt;
-&lt;p class="warning"&gt;
+<div class="card">
+<h3>Safety & Status</h3>
+<p id="gpsStatus">GPS inactive</p>
+<p id="routeStatus">No active route</p>
+<p class="warning">
 GPS tracking and movement detection may be inaccurate.
 Browser tracking may stop when the phone locks or another app opens.
 Off-route detection is not a verified bridge or hazard warning system.
-&lt;/p&gt;
-&lt;/div&gt;
-&lt;/div&gt;
+</p>
+</div>
+</div>
 
-&lt;script integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-const el = id =&gt; document.getElementById(id);
+<script integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const el = id => document.getElementById(id);
 
 const map = L.map("map").setView([54.5,-2],6);
 
@@ -395,22 +395,22 @@ function speak(message){
 function truckHtml(){
  const colour = el("colour").value;
  const make = el("make").value;
- const svg = '&lt;svg xmlns="http://www.w3.org/2000/svg" width="58" height="74" viewBox="0 0 58 74"&gt;' +
- '&lt;path d="M29 2 L46 24 L12 24 Z" fill="#ffffff" stroke="#142337" stroke-width="2"/&gt;' +
- '&lt;rect x="10" y="24" width="38" height="43" rx="8" fill="'+colour+'" stroke="#142337" stroke-width="3"/&gt;' +
- '&lt;rect x="15" y="29" width="28" height="13" rx="3" fill="#9bd7ef"/&gt;' +
- '&lt;rect x="14" y="47" width="30" height="12" rx="2" fill="#263746"/&gt;' +
- '&lt;circle cx="15" cy="64" r="3" fill="#222"/&gt;' +
- '&lt;circle cx="43" cy="64" r="3" fill="#222"/&gt;' +
- '&lt;text x="29" y="56" text-anchor="middle" font-size="7" font-weight="bold" fill="white"&gt;'+
- make.replace(/[^A-Za-z]/g,"").slice(0,7)+'&lt;/text&gt;&lt;/svg&gt;';
+ const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="58" height="74" viewBox="0 0 58 74">' +
+ '<path d="M29 2 L46 24 L12 24 Z" fill="#ffffff" stroke="#142337" stroke-width="2"/>' +
+ '<rect x="10" y="24" width="38" height="43" rx="8" fill="'+colour+'" stroke="#142337" stroke-width="3"/>' +
+ '<rect x="15" y="29" width="28" height="13" rx="3" fill="#9bd7ef"/>' +
+ '<rect x="14" y="47" width="30" height="12" rx="2" fill="#263746"/>' +
+ '<circle cx="15" cy="64" r="3" fill="#222"/>' +
+ '<circle cx="43" cy="64" r="3" fill="#222"/>' +
+ '<text x="29" y="56" text-anchor="middle" font-size="7" font-weight="bold" fill="white">'+
+ make.replace(/[^A-Za-z]/g,"").slice(0,7)+'</text></svg>';
  return svg;
 }
 
 function truckIcon(heading=0){
  return L.divIcon({
   className:"truckIcon",
-  html:'&lt;div style="transform:rotate('+heading+'deg);width:58px;height:74px"&gt;'+truckHtml()+'&lt;/div&gt;',
+  html:'<div style="transform:rotate('+heading+'deg);width:58px;height:74px">'+truckHtml()+'</div>',
   iconSize:[58,74],
   iconAnchor:[29,37]
  });
@@ -440,7 +440,7 @@ function distance(a,b){
 
 function distanceToRoute(pos){
  let closest=Infinity;
- for(let i=0;i&lt;routePoints.length;i++){
+ for(let i=0;i<routePoints.length;i++){
   closest=Math.min(closest,distance(pos,routePoints[i]));
  }
  return closest;
@@ -471,14 +471,14 @@ function onPosition(pos){
  lastPositionTime=now;
 
  const speed=coords.speed;
- if(speed !== null &amp;&amp; Number.isFinite(speed)){
-  if(speed&gt;2.5) lockControls(true);
-  else if(speed&lt;0.8) lockControls(false);
+ if(speed !== null && Number.isFinite(speed)){
+  if(speed>2.5) lockControls(true);
+  else if(speed<0.8) lockControls(false);
  }
 
  let heading=coords.heading;
- if((heading===null || !Number.isFinite(heading)) &amp;&amp; previous &amp;&amp;
- distance(previous,gps)&gt;8){
+ if((heading===null || !Number.isFinite(heading)) && previous &&
+ distance(previous,gps)>8){
   const a=rad(previous[0]);
   const b=rad(gps[0]);
   const d=rad(gps[1]-previous[1]);
@@ -499,7 +499,7 @@ function onPosition(pos){
  const deviation=distanceToRoute(gps);
  const threshold=Math.max(100,coords.accuracy*2);
 
- if(deviation&gt;threshold &amp;&amp; now-lastReroute&gt;30000 &amp;&amp; !calculating){
+ if(deviation>threshold && now-lastReroute>30000 && !calculating){
   lastReroute=now;
   setStatus("Off route — recalculating truck route");
   speak("Off route. Recalculating.");
@@ -515,21 +515,21 @@ function updateInstructions(){
  let nearest=-1;
  let nearestDistance=Infinity;
 
- for(let i=0;i&lt;instructions.length;i++){
+ for(let i=0;i<instructions.length;i++){
   const ins=instructions[i];
   const d=distance(gps,[ins.point.latitude,ins.point.longitude]);
-  if(d&lt;nearestDistance){
+  if(d<nearestDistance){
    nearestDistance=d;
    nearest=i;
   }
  }
 
- if(nearest&lt;0) return;
+ if(nearest<0) return;
 
  const ins=instructions[nearest];
  el("next").textContent=ins.message;
 
- if(nearest!==lastInstruction &amp;&amp; nearestDistance&lt;350){
+ if(nearest!==lastInstruction && nearestDistance<350){
   lastInstruction=nearest;
   speak(ins.message);
  }
@@ -546,7 +546,7 @@ function startGPS(){
  setStatus("Starting GPS tracking...");
  gpsWatch=navigator.geolocation.watchPosition(
   onPosition,
-  err=&gt;{
+  err=>{
    el("gpsStatus").textContent="GPS error: "+err.message;
    setStatus("GPS unavailable. Navigation position unverified.");
   },
@@ -587,10 +587,10 @@ function vehicleParams(){
   "vehicleWeight","vehicleNumberOfAxles"
  ]){
   const n=Number(el(id).value);
-  if(!Number.isFinite(n)||n&lt;=0)
+  if(!Number.isFinite(n)||n<=0)
    throw Error("Enter all actual truck dimensions");
-  if(id==="vehicleWeight" &amp;&amp; (n&lt;1000 || !Number.isInteger(n))) throw Error("Enter whole kilograms. 44 tonnes = 44000 kg.");
-  if(id==="vehicleNumberOfAxles" &amp;&amp; !Number.isInteger(n)) throw Error("Enter whole axles");
+  if(id==="vehicleWeight" && (n<1000 || !Number.isInteger(n))) throw Error("Enter whole kilograms. 44 tonnes = 44000 kg.");
+  if(id==="vehicleNumberOfAxles" && !Number.isInteger(n)) throw Error("Enter whole axles");
   params.set(id,String(n));
  }
 
@@ -607,7 +607,7 @@ async function calculate(reroute=false){
   return;
  }
 
- if(reroute &amp;&amp; (!gps || !destination)) return;
+ if(reroute && (!gps || !destination)) return;
 
  const previousDestination=destination;
  stopNavigation();
@@ -618,9 +618,9 @@ async function calculate(reroute=false){
 
  try{
   const params=vehicleParams();
-  if(!reroute &amp;&amp; el("start").value==="Current GPS location" &amp;&amp; (!gps || Date.now()-lastPositionTime&gt;20000)) throw Error("Wait for a current GPS fix");
+  if(!reroute && el("start").value==="Current GPS location" && (!gps || Date.now()-lastPositionTime>20000)) throw Error("Wait for a current GPS fix");
   const a=reroute?gps:
-   (el("start").value==="Current GPS location" &amp;&amp; gps?
+   (el("start").value==="Current GPS location" && gps?
     gps:await locate(el("start").value,token));
 
   const b=reroute?previousDestination:await locate(el("dest").value,token);
@@ -638,8 +638,8 @@ async function calculate(reroute=false){
 
   if(!route) throw Error("No HGV route found");
 
-  const points=route.legs.flatMap(leg=&gt;
-   leg.points.map(p=&gt;[p.latitude,p.longitude])
+  const points=route.legs.flatMap(leg=>
+   leg.points.map(p=>[p.latitude,p.longitude])
   );
 
   if(!points.length) throw Error("Route geometry unavailable");
@@ -717,36 +717,36 @@ function stopNavigation(){
  if("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
-el("gps").onclick=()=&gt;{
+el("gps").onclick=()=>{
  if(calculating)stopNavigation();
  startGPS();
  el("start").value="Current GPS location";
 };
 
-el("plan").onclick=()=&gt;calculate(false);
+el("plan").onclick=()=>calculate(false);
 el("save").onclick=saveProfile;
 el("stop").onclick=stopNavigation;
 
-el("follow").onclick=()=&gt;{
+el("follow").onclick=()=>{
  follow=!follow;
  el("follow").textContent=
   "🎯 Follow my wagon: "+(follow?"ON":"OFF");
- if(follow &amp;&amp; gps) map.setView(gps,15);
+ if(follow && gps) map.setView(gps,15);
 };
 
-el("voice").onclick=()=&gt;{
+el("voice").onclick=()=>{
  voice=!voice;
- if(!voice &amp;&amp; "speechSynthesis" in window)
+ if(!voice && "speechSynthesis" in window)
   speechSynthesis.cancel();
  el("voice").textContent=
   "🔊 Voice directions: "+(voice?"ON":"OFF");
 };
 
-el("make").onchange=()=&gt;{saveProfile();};
-el("colour").onchange=()=&gt;{saveProfile();};
+el("make").onchange=()=>{saveProfile();};
+el("colour").onchange=()=>{saveProfile();};
 
 for(const id of [...fields,"start","dest","adr","abnormal"]){
- el(id).addEventListener("input",()=&gt;{if(active||calculating)stopNavigation()});
+ el(id).addEventListener("input",()=>{if(active||calculating)stopNavigation()});
 }
 function updateSpecial(){
  el("specialFields").classList.toggle(
@@ -759,30 +759,30 @@ function updateSpecial(){
 el("adr").onchange=updateSpecial;
 el("abnormal").onchange=updateSpecial;
 
-document.addEventListener("visibilitychange",()=&gt;{
- if(document.hidden &amp;&amp; active)
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden && active)
   el("gpsStatus").textContent=
    "Background GPS operation is not guaranteed.";
 });
 
-setInterval(()=&gt;{
- if(gpsWatch!==null &amp;&amp; Date.now()-lastPositionTime&gt;20000){
+setInterval(()=>{
+ if(gpsWatch!==null && Date.now()-lastPositionTime>20000){
   el("gpsStatus").textContent=
    "GPS position stale — navigation unverified";
  }
 },5000);
 
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;`;
-const HTML = `&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;head&gt;
-&lt;meta charset="UTF-8"&gt;
-&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
-&lt;title&gt;HaulM8 V6&lt;/title&gt;
-&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
-&lt;style&gt;
+</script>
+</body>
+</html>`;
+const HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HaulM8 V6</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
 *{box-sizing:border-box}
 body{margin:0;background:#101c2e;color:white;font-family:Arial,sans-serif}
 header{background:#172b45;padding:15px;text-align:center}
@@ -825,165 +825,165 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 #exit{bottom:18px;right:12px;width:auto;padding:12px 20px}
 .leaflet-tooltip{font-weight:bold;color:#0a192b}
 @media(min-width:850px){body:not(.full) #map{position:fixed;left:420px;top:0;right:0;bottom:0;height:100dvh}body:not(.full) :is(header,.panel,#driveBanner){width:420px;margin:0}}
-.leaflet-tooltip.limit,.leaflet-tooltip.caution{font:700 11px system-ui;max-width:160px;white-space:normal;border:2px solid white;border-radius:7px;background:#b31527;color:white}.leaflet-tooltip.caution{background:#ffbd43;color:#291701}summary{font-weight:700;cursor:pointer}#areaLabel{font-size:11px;color:#ffcd78}&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;&lt;strong&gt;&lt;i&gt;➤&lt;/i&gt; HAULM8&lt;/strong&gt;&lt;small&gt;V6 &amp;nbsp; / &amp;nbsp; PRIVATE TEST&lt;/small&gt;&lt;/header&gt;
-&lt;div id="driveBanner"&gt;PARKED SETUP ONLY · GPS NOT STARTED&lt;/div&gt;
-&lt;div id="hud"&gt;&lt;small id="progress"&gt;EXPERIMENTAL · USE APPROVED HGV NAV&lt;/small&gt;&lt;div id="turn"&gt;&lt;/div&gt;&lt;div id="lanes"&gt;&lt;/div&gt;&lt;div id="trip"&gt;&lt;/div&gt;&lt;div id="areaLabel"&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div id="map"&gt;&lt;/div&gt;
+.leaflet-tooltip.limit,.leaflet-tooltip.caution{font:700 11px system-ui;max-width:160px;white-space:normal;border:2px solid white;border-radius:7px;background:#b31527;color:white}.leaflet-tooltip.caution{background:#ffbd43;color:#291701}summary{font-weight:700;cursor:pointer}#areaLabel{font-size:11px;color:#ffcd78}</style>
+</head>
+<body>
+<header><strong><i>➤</i> HAULM8</strong><small>V6 &nbsp; / &nbsp; PRIVATE TEST</small></header>
+<div id="driveBanner">PARKED SETUP ONLY · GPS NOT STARTED</div>
+<div id="hud"><small id="progress">EXPERIMENTAL · USE APPROVED HGV NAV</small><div id="turn"></div><div id="lanes"></div><div id="trip"></div><div id="areaLabel"></div></div>
+<div id="map"></div>
 
-&lt;button id="exit"&gt;End test&lt;/button&gt;&lt;div class="panel"&gt;&lt;details class="card"&gt;&lt;summary&gt;Side roads &amp;amp; signs&lt;/summary&gt;
-&lt;p&gt;Red for mapped prohibitions or limits. Amber for conditions or warnings. This layer does not change routing. Zoom to street level for labels.&lt;/p&gt;
-&lt;p id="roadInfo"&gt;&lt;/p&gt;
-&lt;button id="loadRoads"&gt;Check this map area&lt;/button&gt;
-&lt;small&gt;Requests a small area around the map centre from OpenStreetMap via Overpass. One area at a time. No live bridge alerts.&lt;/small&gt;
-&lt;label&gt;Save a sign on this phone&lt;select id="signType"&gt;&lt;option&gt;7.5 t limit&lt;/option&gt;&lt;option&gt;7.5 t except for access&lt;/option&gt;&lt;option&gt;Unsuitable for HGV&lt;/option&gt;&lt;option&gt;Do not follow sat nav&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
-&lt;button id="addSign"&gt;Mark a sign on the map&lt;/button&gt;&lt;button id="undoSign"&gt;Undo last note&lt;/button&gt;&lt;/details&gt;
+<button id="exit">End test</button><div class="panel"><details class="card"><summary>Side roads &amp; signs</summary>
+<p>Red for mapped prohibitions or limits. Amber for conditions or warnings. This layer does not change routing. Zoom to street level for labels.</p>
+<p id="roadInfo"></p>
+<button id="loadRoads">Check this map area</button>
+<small>Requests a small area around the map centre from OpenStreetMap via Overpass. One area at a time. No live bridge alerts.</small>
+<label>Save a sign on this phone<select id="signType"><option>7.5 t limit</option><option>7.5 t except for access</option><option>Unsuitable for HGV</option><option>Do not follow sat nav</option></select></label>
+<button id="addSign">Mark a sign on the map</button><button id="undoSign">Undo last note</button></details>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;Plan your run&lt;/h3&gt;&lt;div class="warning"&gt;Experimental. Set up while parked. Check truck dimensions, signs, bridge clearances and access independently. No verified bridge alerts.&lt;/div&gt;
-&lt;button id="gps"&gt;📍 Start GPS tracking&lt;/button&gt;
-&lt;button id="follow"&gt;🎯 Follow my wagon: ON&lt;/button&gt;
-&lt;label&gt;Starting location&lt;/label&gt;
-&lt;input id="start" placeholder="Postcode or address"&gt;
-&lt;label for="dest"&gt;Delivery gate or destination&lt;/label&gt;
-&lt;input id="dest" autocomplete="off" placeholder="///words, postcode or lat, lon"&gt;
-&lt;div class="grid"&gt;&lt;button id="pin"&gt;Check pin&lt;/button&gt;&lt;button id="pick"&gt;Pick on map&lt;/button&gt;&lt;/div&gt;
-&lt;div id="gateInfo"&gt;Check the HGV entrance with the site. A pin alone cannot confirm access.&lt;/div&gt;
-&lt;button id="plan"&gt;Calculate HGV route&lt;/button&gt;
-&lt;div id="status" role="status"&gt;Ready to plan&lt;/div&gt;
-&lt;p id="next"&gt;No route active&lt;/p&gt;
-&lt;button id="replay" disabled&gt;Replay route while parked&lt;/button&gt;&lt;button id="drive" disabled&gt;Full-screen test · GPS required&lt;/button&gt;&lt;button id="voice"&gt;🔊 Voice directions: ON&lt;/button&gt;
-&lt;button id="stop"&gt;Stop &amp;amp; clear route&lt;/button&gt;
-&lt;/div&gt;
+<div class="card">
+<h3>Plan your run</h3><div class="warning">Experimental. Set up while parked. Check truck dimensions, signs, bridge clearances and access independently. No verified bridge alerts.</div>
+<button id="gps">📍 Start GPS tracking</button>
+<button id="follow">🎯 Follow my wagon: ON</button>
+<label>Starting location</label>
+<input id="start" placeholder="Postcode or address">
+<label for="dest">Delivery gate or destination</label>
+<input id="dest" autocomplete="off" placeholder="///words, postcode or lat, lon">
+<div class="grid"><button id="pin">Check pin</button><button id="pick">Pick on map</button></div>
+<div id="gateInfo">Check the HGV entrance with the site. A pin alone cannot confirm access.</div>
+<button id="plan">Calculate HGV route</button>
+<div id="status" role="status">Ready to plan</div>
+<p id="next">No route active</p>
+<button id="replay" disabled>Replay route while parked</button><button id="drive" disabled>Full-screen test · GPS required</button><button id="voice">🔊 Voice directions: ON</button>
+<button id="stop">Stop &amp; clear route</button>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;🚛 My Truck&lt;/h3&gt;
-&lt;label&gt;Manufacturer&lt;/label&gt;
-&lt;select id="make"&gt;
-&lt;option&gt;Scania&lt;/option&gt;
-&lt;option&gt;Volvo&lt;/option&gt;
-&lt;option&gt;DAF&lt;/option&gt;
-&lt;option&gt;Iveco&lt;/option&gt;
-&lt;option&gt;Mercedes-Benz&lt;/option&gt;
-&lt;option&gt;MAN&lt;/option&gt;
-&lt;option&gt;Other&lt;/option&gt;
-&lt;/select&gt;
+<div class="card">
+<h3>🚛 My Truck</h3>
+<label>Manufacturer</label>
+<select id="make">
+<option>Scania</option>
+<option>Volvo</option>
+<option>DAF</option>
+<option>Iveco</option>
+<option>Mercedes-Benz</option>
+<option>MAN</option>
+<option>Other</option>
+</select>
 
-&lt;label&gt;Truck colour&lt;/label&gt;
-&lt;select id="colour"&gt;
-&lt;option value="#2463eb"&gt;Blue&lt;/option&gt;
-&lt;option value="#ffffff"&gt;White&lt;/option&gt;
-&lt;option value="#ed3434"&gt;Red&lt;/option&gt;
-&lt;option value="#111111"&gt;Black&lt;/option&gt;
-&lt;option value="#f2cf31"&gt;Yellow&lt;/option&gt;
-&lt;option value="#29a55a"&gt;Green&lt;/option&gt;
-&lt;option value="#aaaaaa"&gt;Silver&lt;/option&gt;
-&lt;option value="#ef8a25"&gt;Orange&lt;/option&gt;
-&lt;/select&gt;
+<label>Truck colour</label>
+<select id="colour">
+<option value="#2463eb">Blue</option>
+<option value="#ffffff">White</option>
+<option value="#ed3434">Red</option>
+<option value="#111111">Black</option>
+<option value="#f2cf31">Yellow</option>
+<option value="#29a55a">Green</option>
+<option value="#aaaaaa">Silver</option>
+<option value="#ef8a25">Orange</option>
+</select>
 
-&lt;label&gt;Maximum cruising speed&lt;/label&gt;
-&lt;select id="limiter"&gt;
-&lt;option value="50"&gt;50 mph&lt;/option&gt;
-&lt;option value="51"&gt;51 mph&lt;/option&gt;
-&lt;option value="52"&gt;52 mph&lt;/option&gt;
-&lt;option value="53"&gt;53 mph&lt;/option&gt;
-&lt;option value="54"&gt;54 mph&lt;/option&gt;
-&lt;option value="55"&gt;55 mph&lt;/option&gt;
-&lt;option value="56"&gt;56 mph&lt;/option&gt;
-&lt;/select&gt;
+<label>Maximum cruising speed</label>
+<select id="limiter">
+<option value="50">50 mph</option>
+<option value="51">51 mph</option>
+<option value="52">52 mph</option>
+<option value="53">53 mph</option>
+<option value="54">54 mph</option>
+<option value="55">55 mph</option>
+<option value="56">56 mph</option>
+</select>
 
-&lt;div class="grid"&gt;
-&lt;label&gt;Height unit&lt;select id="units"&gt;&lt;option value="m"&gt;Metres&lt;/option&gt;&lt;option value="ft"&gt;Feet &amp;amp; inches&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
-&lt;div id="imperial" hidden&gt;&lt;label&gt;Feet&lt;input type="number" id="feet"&gt;&lt;/label&gt;&lt;label&gt;Inches&lt;input type="number" step="0.1" id="inches"&gt;&lt;/label&gt;&lt;/div&gt;
-&lt;label id="metric"&gt;Height (m)
-&lt;input id="vehicleHeight" type="number" step="0.01" min="0" placeholder="4.5"&gt;
-&lt;/label&gt;
-&lt;label&gt;Width (m)
-&lt;input id="vehicleWidth" type="number" step="0.01" min="0" placeholder="2.55"&gt;
-&lt;/label&gt;
-&lt;label&gt;Length (m)
-&lt;input id="vehicleLength" type="number" step="0.1" min="0" placeholder="16.5"&gt;
-&lt;/label&gt;
-&lt;label&gt;Gross weight (tonnes)
-&lt;input id="vehicleWeight" type="number" min="1" step=".001" placeholder="44"&gt;
-&lt;/label&gt;
-&lt;label&gt;Axles
-&lt;input id="vehicleNumberOfAxles" type="number" min="1" placeholder="6"&gt;
-&lt;/label&gt;
-&lt;/div&gt;
-&lt;p&gt;&lt;small&gt;Enter actual vehicle and trailer dimensions. Do not rely on defaults.&lt;/small&gt;&lt;/p&gt;
-&lt;div id="conversion"&gt;&lt;/div&gt;&lt;button id="save"&gt;Save truck profile&lt;/button&gt;
-&lt;/div&gt;
+<div class="grid">
+<label>Height unit<select id="units"><option value="m">Metres</option><option value="ft">Feet &amp; inches</option></select></label>
+<div id="imperial" hidden><label>Feet<input type="number" id="feet"></label><label>Inches<input type="number" step="0.1" id="inches"></label></div>
+<label id="metric">Height (m)
+<input id="vehicleHeight" type="number" step="0.01" min="0" placeholder="4.5">
+</label>
+<label>Width (m)
+<input id="vehicleWidth" type="number" step="0.01" min="0" placeholder="2.55">
+</label>
+<label>Length (m)
+<input id="vehicleLength" type="number" step="0.1" min="0" placeholder="16.5">
+</label>
+<label>Gross weight (tonnes)
+<input id="vehicleWeight" type="number" min="1" step=".001" placeholder="44">
+</label>
+<label>Axles
+<input id="vehicleNumberOfAxles" type="number" min="1" placeholder="6">
+</label>
+</div>
+<p><small>Enter actual vehicle and trailer dimensions. Do not rely on defaults.</small></p>
+<div id="conversion"></div><button id="save">Save truck profile</button>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;Specialist Loads&lt;/h3&gt;
-&lt;div class="row"&gt;
-&lt;input id="abnormal" type="checkbox"&gt;
-&lt;label for="abnormal"&gt;Abnormal load&lt;/label&gt;
-&lt;/div&gt;
-&lt;div class="row"&gt;
-&lt;input id="adr" type="checkbox"&gt;
-&lt;label for="adr"&gt;ADR / Dangerous goods&lt;/label&gt;
-&lt;/div&gt;
+<div class="card">
+<h3>Specialist Loads</h3>
+<div class="row">
+<input id="abnormal" type="checkbox">
+<label for="abnormal">Abnormal load</label>
+</div>
+<div class="row">
+<input id="adr" type="checkbox">
+<label for="adr">ADR / Dangerous goods</label>
+</div>
 
-&lt;div id="specialFields" class="hidden"&gt;
-&lt;label&gt;UN number (if applicable)&lt;/label&gt;
-&lt;input id="un" placeholder="e.g. UN 1203"&gt;
-&lt;label&gt;ADR class&lt;/label&gt;
-&lt;select id="adrClass"&gt;
-&lt;option value=""&gt;Select class&lt;/option&gt;
-&lt;option&gt;1 Explosives&lt;/option&gt;
-&lt;option&gt;2 Gases&lt;/option&gt;
-&lt;option&gt;3 Flammable liquids&lt;/option&gt;
-&lt;option&gt;4 Flammable solids&lt;/option&gt;
-&lt;option&gt;5 Oxidising substances&lt;/option&gt;
-&lt;option&gt;6 Toxic or infectious substances&lt;/option&gt;
-&lt;option&gt;7 Radioactive material&lt;/option&gt;
-&lt;option&gt;8 Corrosives&lt;/option&gt;
-&lt;option&gt;9 Miscellaneous&lt;/option&gt;
-&lt;/select&gt;
-&lt;label&gt;Tunnel restriction code&lt;/label&gt;
-&lt;input id="tunnel" placeholder="From transport documentation"&gt;
-&lt;label&gt;Net explosive mass (kg), if applicable&lt;/label&gt;
-&lt;input id="nem" type="number" min="0" step="0.01"&gt;
-&lt;p class="warning"&gt;
+<div id="specialFields" class="hidden">
+<label>UN number (if applicable)</label>
+<input id="un" placeholder="e.g. UN 1203">
+<label>ADR class</label>
+<select id="adrClass">
+<option value="">Select class</option>
+<option>1 Explosives</option>
+<option>2 Gases</option>
+<option>3 Flammable liquids</option>
+<option>4 Flammable solids</option>
+<option>5 Oxidising substances</option>
+<option>6 Toxic or infectious substances</option>
+<option>7 Radioactive material</option>
+<option>8 Corrosives</option>
+<option>9 Miscellaneous</option>
+</select>
+<label>Tunnel restriction code</label>
+<input id="tunnel" placeholder="From transport documentation">
+<label>Net explosive mass (kg), if applicable</label>
+<input id="nem" type="number" min="0" step="0.01">
+<p class="warning">
 Specialist routing is NOT implemented.
 ADR tunnel restrictions, abnormal-load notifications,
 escorts and authorised routes require separate verification.
-&lt;/p&gt;
-&lt;/div&gt;
-&lt;/div&gt;
+</p>
+</div>
+</div>
 
-&lt;div class="card"&gt;
-&lt;h3&gt;Safety &amp; Status&lt;/h3&gt;
-&lt;p id="gpsStatus"&gt;GPS inactive&lt;/p&gt;
-&lt;p id="routeStatus"&gt;No active route&lt;/p&gt;
-&lt;p class="warning"&gt;
+<div class="card">
+<h3>Safety & Status</h3>
+<p id="gpsStatus">GPS inactive</p>
+<p id="routeStatus">No active route</p>
+<p class="warning">
 GPS tracking and movement detection may be inaccurate.
 Browser tracking may stop when the phone locks or another app opens.
 Off-route detection is not a verified bridge or hazard warning system.
-&lt;/p&gt;
-&lt;/div&gt;
-&lt;/div&gt;
+</p>
+</div>
+</div>
 
-&lt;script integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-const el = id =&gt; document.getElementById(id);
+<script integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const el = id => document.getElementById(id);
 
-if(!window.L){document.getElementById('status').textContent='Map library unavailable. Check your connection and reload.';document.querySelectorAll('button').forEach(b=&gt;b.disabled=true)}
+if(!window.L){document.getElementById('status').textContent='Map library unavailable. Check your connection and reload.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
 const map = L.map("map").setView([54.5,-2],6);
 
 L.tileLayer("/tiles/{z}/{x}/{y}.png",{
  attribution:"© TomTom",
  maxZoom:19
-}).addTo(map).on("tileerror",()=&gt;{say("progress","Map unavailable · use approved navigation");say("status","Map tiles unavailable · check connection")});
+}).addTo(map).on("tileerror",()=>{say("progress","Map unavailable · use approved navigation");say("status","Map tiles unavailable · check connection")});
 
 let gps=null,gpsWatch=null,marker=null,routeLine=null,routePoints=[],instructions=[],destination=null,active=false,follow=true,voice=true,moving=false,calculating=false,lastReroute=0,lastPositionTime=0,generation=0;
 let gate=null,end=null,picking=false,confirmed='',offsets=[],sections=[],summary,misses=0,progress=0,lastCue='',good=false,watching=false;
 const fields=['make','colour','limiter','units','feet','inches','vehicleHeight','vehicleWidth','vehicleLength','tonnes','vehicleNumberOfAxles'];
-const input=id=&gt;el(id==='tonnes'?'vehicleWeight':id);
+const input=id=>el(id==='tonnes'?'vehicleWeight':id);
 for(const k of fields){
  try{const value=localStorage.getItem('navhaul_'+k);if(value!==null)input(k).value=value}catch{}
 }
@@ -1009,22 +1009,22 @@ function speak(message){
 function truckHtml(){
  const colour = el("colour").value;
  const make = el("make").value;
- const svg = '&lt;svg xmlns="http://www.w3.org/2000/svg" width="58" height="74" viewBox="0 0 58 74"&gt;' +
- '&lt;path d="M29 2 L46 24 L12 24 Z" fill="#ffffff" stroke="#142337" stroke-width="2"/&gt;' +
- '&lt;rect x="10" y="24" width="38" height="43" rx="8" fill="'+colour+'" stroke="#142337" stroke-width="3"/&gt;' +
- '&lt;rect x="15" y="29" width="28" height="13" rx="3" fill="#9bd7ef"/&gt;' +
- '&lt;rect x="14" y="47" width="30" height="12" rx="2" fill="#263746"/&gt;' +
- '&lt;circle cx="15" cy="64" r="3" fill="#222"/&gt;' +
- '&lt;circle cx="43" cy="64" r="3" fill="#222"/&gt;' +
- '&lt;text x="29" y="56" text-anchor="middle" font-size="7" font-weight="bold" fill="white"&gt;'+
- make.replace(/[^A-Za-z]/g,"").slice(0,7)+'&lt;/text&gt;&lt;/svg&gt;';
+ const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="58" height="74" viewBox="0 0 58 74">' +
+ '<path d="M29 2 L46 24 L12 24 Z" fill="#ffffff" stroke="#142337" stroke-width="2"/>' +
+ '<rect x="10" y="24" width="38" height="43" rx="8" fill="'+colour+'" stroke="#142337" stroke-width="3"/>' +
+ '<rect x="15" y="29" width="28" height="13" rx="3" fill="#9bd7ef"/>' +
+ '<rect x="14" y="47" width="30" height="12" rx="2" fill="#263746"/>' +
+ '<circle cx="15" cy="64" r="3" fill="#222"/>' +
+ '<circle cx="43" cy="64" r="3" fill="#222"/>' +
+ '<text x="29" y="56" text-anchor="middle" font-size="7" font-weight="bold" fill="white">'+
+ make.replace(/[^A-Za-z]/g,"").slice(0,7)+'</text></svg>';
  return svg;
 }
 
 function truckIcon(heading=0){
  return L.divIcon({
   className:"truckIcon",
-  html:'&lt;div style="transform:rotate('+heading+'deg);width:58px;height:74px"&gt;'+truckHtml()+'&lt;/div&gt;',
+  html:'<div style="transform:rotate('+heading+'deg);width:58px;height:74px">'+truckHtml()+'</div>',
   iconSize:[58,74],
   iconAnchor:[29,37]
  });
@@ -1052,12 +1052,12 @@ function distance(a,b){
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 
-const say=(id,t)=&gt;el(id).textContent=t, val=id=&gt;el(id).value.trim();
-const full=()=&gt;document.body.classList.contains('full');
+const say=(id,t)=>el(id).textContent=t, val=id=>el(id).value.trim();
+const full=()=>document.body.classList.contains('full');
 let lock,ctrl,blocked=false;
 function message(s){say('next',s);say('turn',s);say('lanes','')}
 function silence(){window.speechSynthesis?.cancel()}
-function fresh(){return good &amp;&amp; Date.now()-lastPositionTime&lt;15000 &amp;&amp; !document.hidden}
+function fresh(){return good && Date.now()-lastPositionTime<15000 && !document.hidden}
 function configure(){
  for(const id of [...fields,'start','dest','adr','abnormal','pin','pick','gps','save','follow','voice'])input(id).disabled=moving||calculating;
  el('plan').disabled=moving||calculating;
@@ -1077,7 +1077,7 @@ function stop(){
  if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
  gpsWatch=null;good=false;gps=null;if(marker)map.removeLayer(marker);marker=null;
  if(val('start')==='Current GPS location')el('start').value='';
- lock?.release().catch(()=&gt;{});moving=false;
+ lock?.release().catch(()=>{});moving=false;
  say('gpsStatus','Tracking stopped');setStatus('Navigation stopped');configure();
 }
 async function get(url,token){
@@ -1089,10 +1089,10 @@ async function get(url,token){
 async function locate(q,token){
  if(!q)throw Error('Enter a location');
  if(/^[-+]?\\d+(?:\\.\\d+)?\\s*,\\s*[-+]?\\d+(?:\\.\\d+)?$/.test(q)){
- const p=q.split(',').map(Number);if(p[0]&lt;49||p[0]&gt;61.5||p[1]&lt;-9||p[1]&gt;2.5)throw Error('Check UK latitude, longitude');return [p,'Coordinate pin'];
+ const p=q.split(',').map(Number);if(p[0]<49||p[0]>61.5||p[1]<-9||p[1]>2.5)throw Error('Check UK latitude, longitude');return [p,'Coordinate pin'];
  }
  const w=q.replace(/^https?:\\/\\/(www\\.)?what3words\\.com\\//i,'').replace(/^\\/+/,'').split(/[?#]/)[0];
- if(q.startsWith('/')||q.includes('what3words.com')||(!q.includes(' ')&amp;&amp;w.split('.').length===3)){
+ if(q.startsWith('/')||q.includes('what3words.com')||(!q.includes(' ')&&w.split('.').length===3)){
  const d=await get('/gate?words='+encodeURIComponent(w),token);return [[d.lat,d.lng],'///'+d.words+' · '+d.near];
  }
  const d=await get('/search?q='+encodeURIComponent(q),token);
@@ -1105,120 +1105,120 @@ async function locate(q,token){
 function showPin(p,label){
  destination=p;confirmed=val('dest');picking=false;
  gate=L.circleMarker(p,{radius:9,color:'#103e32',fillColor:'#48ffc2',fillOpacity:1}).addTo(map).bindTooltip('Site pin',{permanent:true,direction:'top'});
- map.setView(p,18,{animate:false});el('map').scrollIntoView();say('gateInfo',label+' · '+p.map(n=&gt;n.toFixed(6)).join(', ')+' · Check the goods entrance.');
+ map.setView(p,18,{animate:false});el('map').scrollIntoView();say('gateInfo',label+' · '+p.map(n=>n.toFixed(6)).join(', ')+' · Check the goods entrance.');
  setStatus('Review the green pin before planning.');
 }
-el('pin').onclick=async()=&gt;{
+el('pin').onclick=async()=>{
  reset();const token=generation;ctrl=new AbortController();setStatus('Finding pin…');
- try{const [p,label]=await locate(val('dest'),token);if(token===generation&amp;&amp;!moving)showPin(p,label)}
+ try{const [p,label]=await locate(val('dest'),token);if(token===generation&&!moving)showPin(p,label)}
  catch(e){if(token===generation)setStatus(e.message)}
 };
-el('pick').onclick=()=&gt;{reset();picking=true;el('map').scrollIntoView();say('driveBanner','Tap the goods entrance on the map');setStatus('Zoom in and tap the entrance')};
-map.on('click',e=&gt;{if(!picking||moving||full())return;const p=[e.latlng.lat,e.latlng.lng];el('dest').value=p.map(n=&gt;n.toFixed(6)).join(', ');showPin(p,'Map pin')});
+el('pick').onclick=()=>{reset();picking=true;el('map').scrollIntoView();say('driveBanner','Tap the goods entrance on the map');setStatus('Zoom in and tap the entrance')};
+map.on('click',e=>{if(!picking||moving||full())return;const p=[e.latlng.lat,e.latlng.lng];el('dest').value=p.map(n=>n.toFixed(6)).join(', ');showPin(p,'Map pin')});
 function dims(){
  if(el('abnormal').checked||el('adr').checked)throw Error('Specialist loads unsupported');
  let h=+val('vehicleHeight');
  if(val('units')==='ft'){
  const f=+val('feet'),i=+val('inches');
- if(!Number.isInteger(f)||f&lt;1||!val('inches')||i&lt;0||i&gt;=12)throw Error('Check feet and inches (0–11.99)');
+ if(!Number.isInteger(f)||f<1||!val('inches')||i<0||i>=12)throw Error('Check feet and inches (0–11.99)');
  h=(12*f+i)*.0254;
  }
- const up=x=&gt;Math.ceil(x*100-1e-8)/100;
+ const up=x=>Math.ceil(x*100-1e-8)/100;
  const a={vehicleHeight:up(h),vehicleWidth:up(+val('vehicleWidth')),vehicleLength:up(+val('vehicleLength')),vehicleWeight:Math.ceil(+val('vehicleWeight')*1000-1e-8),vehicleNumberOfAxles:+val('vehicleNumberOfAxles'),mph:+val('limiter')};
- if(!(a.vehicleWeight&gt;=1000&amp;&amp;a.vehicleWeight&lt;=100000))throw Error('Use tonnes, e.g. 44 for 44,000 kg');
- if(!(h&gt;0&amp;&amp;h&lt;=6&amp;&amp;a.vehicleWidth&gt;0&amp;&amp;a.vehicleWidth&lt;=5&amp;&amp;a.vehicleLength&gt;0&amp;&amp;a.vehicleLength&lt;=40&amp;&amp;Number.isInteger(a.vehicleNumberOfAxles)&amp;&amp;a.vehicleNumberOfAxles&gt;=2&amp;&amp;a.vehicleNumberOfAxles&lt;=20))throw Error('Check height, width, length and axles under My Truck');
+ if(!(a.vehicleWeight>=1000&&a.vehicleWeight<=100000))throw Error('Use tonnes, e.g. 44 for 44,000 kg');
+ if(!(h>0&&h<=6&&a.vehicleWidth>0&&a.vehicleWidth<=5&&a.vehicleLength>0&&a.vehicleLength<=40&&Number.isInteger(a.vehicleNumberOfAxles)&&a.vehicleNumberOfAxles>=2&&a.vehicleNumberOfAxles<=20))throw Error('Check height, width, length and axles under My Truck');
  return a;
 }
 function preview(){
  const ft=val('units')==='ft';el('imperial').hidden=!ft;el('metric').hidden=ft;
- el('specialFields').classList.toggle('hidden',!el('adr').checked&amp;&amp;!el('abnormal').checked);
+ el('specialFields').classList.toggle('hidden',!el('adr').checked&&!el('abnormal').checked);
  try{const a=dims();say('conversion','Routing height '+a.vehicleHeight.toFixed(2)+' m · '+a.vehicleWeight.toLocaleString('en-GB')+' kg')}catch(e){say('conversion',e.message)}
 }
 async function plan(auto=false){
- if(calculating||(!auto&amp;&amp;moving))return;
- const reuse=destination&amp;&amp;confirmed===val('dest');
+ if(calculating||(!auto&&moving))return;
+ const reuse=destination&&confirmed===val('dest');
  reset(!reuse);const token=generation;ctrl=new AbortController();calculating=true;configure();
- const timer=setTimeout(()=&gt;{if(token===generation)ctrl.abort()},30000);
+ const timer=setTimeout(()=>{if(token===generation)ctrl.abort()},30000);
  try{
  const a=dims();const useGPS=auto||val('start')==='Current GPS location';
- if(useGPS&amp;&amp;!fresh())throw Error('Wait for a fresh GPS fix');
+ if(useGPS&&!fresh())throw Error('Wait for a fresh GPS fix');
  if(!reuse){
  const [p,label]=await locate(val('dest'),token);if(token!==generation||moving)return;
  showPin(p,label);setStatus('Check the pin, then press Calculate again.');return;
  }
  const from=useGPS?gps:(await locate(val('start'),token))[0];
- if(token!==generation||(!auto&amp;&amp;moving))return;
- if(!auto&amp;&amp;!confirm('Confirm site pin and truck profile\\n'+a.vehicleHeight+' m high · '+a.vehicleWidth+' m wide · '+a.vehicleLength+' m long\\n'+a.vehicleWeight+' kg · '+a.vehicleNumberOfAxles+' axles · '+a.mph+' mph'))throw Error('Check profile before routing');
+ if(token!==generation||(!auto&&moving))return;
+ if(!auto&&!confirm('Confirm site pin and truck profile\\n'+a.vehicleHeight+' m high · '+a.vehicleWidth+' m wide · '+a.vehicleLength+' m long\\n'+a.vehicleWeight+' kg · '+a.vehicleNumberOfAxles+' axles · '+a.mph+' mph'))throw Error('Check profile before routing');
  setStatus('Planning HGV route…');message(auto?'Off route · recalculating':'Calculating…');
  const data=await get('/route?'+new URLSearchParams({...a,a:from.join(','),b:destination.join(','),special:false}),token);
  if(token!==generation)return;
  const r=data.routes?.[0];if(!r?.legs?.length||!r.summary?.lengthInMeters||!r.summary.travelTimeInSeconds)throw Error('No route returned');
- if(auto&amp;&amp;!fresh())throw Error('GPS lost during reroute');
- routePoints=r.legs.flatMap(l=&gt;l.points.map(p=&gt;[p.latitude,p.longitude]));
- if(routePoints.length&lt;2)throw Error('No road geometry');
- offsets=[0];for(let i=1;i&lt;routePoints.length;i++)offsets.push(offsets[i-1]+distance(routePoints[i-1],routePoints[i]));
+ if(auto&&!fresh())throw Error('GPS lost during reroute');
+ routePoints=r.legs.flatMap(l=>l.points.map(p=>[p.latitude,p.longitude]));
+ if(routePoints.length<2)throw Error('No road geometry');
+ offsets=[0];for(let i=1;i<routePoints.length;i++)offsets.push(offsets[i-1]+distance(routePoints[i-1],routePoints[i]));
  if(!offsets.at(-1))throw Error('Invalid route');
  summary=r.summary;sections=r.sections||[];
- instructions=(r.guidance?.instructions||[]).filter(i=&gt;i.message&amp;&amp;Number.isFinite(i.routeOffsetInMeters)&amp;&amp;i.instructionType!=='LOCATION_DEPARTURE'&amp;&amp;i.maneuver!=='DEPART');
+ instructions=(r.guidance?.instructions||[]).filter(i=>i.message&&Number.isFinite(i.routeOffsetInMeters)&&i.instructionType!=='LOCATION_DEPARTURE'&&i.maneuver!=='DEPART');
  const finish=routePoints.at(-1),gap=Math.round(distance(destination,finish));
  routeLine=L.polyline(routePoints,{color:'#1465ff',weight:8,opacity:.94}).addTo(map);
  end=L.circleMarker(finish,{radius:6,color:'#122e61',fillColor:'white',fillOpacity:1}).addTo(map).bindTooltip('Road end',{permanent:true,direction:'bottom'});
  if(!auto)map.fitBounds(routeLine.getBounds().extend(destination),{padding:[32,32],animate:false});
- blocked=gap&gt;100||!instructions.length;
+ blocked=gap>100||!instructions.length;
  active=!blocked;misses=progress=0;
  const warning='Road end '+gap+' m from pin · verify approach and gate';
  say('gateInfo',warning);say('routeStatus',warning);say('trip',warning);
  setStatus((summary.lengthInMeters/1609.344).toFixed(1)+' miles · '+Math.ceil(summary.travelTimeInSeconds/60)+' min before stops. '+warning);
- message(gap&gt;100?'Check pin · road end over 100 m away':!instructions.length?'Preview only · no directions':auto?'Route updated':'Review route while parked');
- if(auto&amp;&amp;blocked)speak('Guidance paused. Verify route when parked.');
+ message(gap>100?'Check pin · road end over 100 m away':!instructions.length?'Preview only · no directions':auto?'Route updated':'Review route while parked');
+ if(auto&&blocked)speak('Guidance paused. Verify route when parked.');
  if(!auto){saveProfile(false);el('map').scrollIntoView()}
  }catch(e){if(token===generation){const s=e.name==='AbortError'?'Request timed out':e.message;setStatus(s);message('Guidance paused · '+s);if(auto)speak('Route unavailable. Guidance paused.')}}
  finally{clearTimeout(timer);if(token===generation){calculating=false;configure()}}
 }
 function match(p){
  let best={error:Infinity},c=Math.cos(rad(p[0]));
- for(let j=1;j&lt;routePoints.length;j++){
+ for(let j=1;j<routePoints.length;j++){
  const a=routePoints[j-1],b=routePoints[j],x=(a[1]-p[1])*c,y=a[0]-p[0],dx=(b[1]-a[1])*c,dy=b[0]-a[0];
  const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));
  const error=Math.hypot(x+t*dx,y+t*dy)*111195;
  const at=(offsets[j-1]+t*(offsets[j]-offsets[j-1]))*summary.lengthInMeters/offsets.at(-1);
- if(error&lt;best.error&amp;&amp;at&gt;=progress-60&amp;&amp;at&lt;=progress+1200)best={error,at,j:j-1};
+ if(error<best.error&&at>=progress-60&&at<=progress+1200)best={error,at,j:j-1};
  }
  return best;
 }
 function guide(){
- if((!replay&amp;&amp;!fresh())||!full()||!active||calculating)return;
+ if((!replay&&!fresh())||!full()||!active||calculating)return;
  const m=match(gps);
- if(m.error&gt;65){
+ if(m.error>65){
  message('Off route · checking position');say('trip','Guidance paused');silence();
- if(!replay&amp;&amp;++misses&gt;=3&amp;&amp;Date.now()-lastReroute&gt;30000){lastReroute=Date.now();speak('Recalculating');plan(true)}
+ if(!replay&&++misses>=3&&Date.now()-lastReroute>30000){lastReroute=Date.now();speak('Recalculating');plan(true)}
  return;
  }
  misses=0;progress=Math.max(progress,m.at);
  const remaining=Math.max(0,summary.lengthInMeters-progress);
  const minutes=Math.ceil(summary.travelTimeInSeconds*remaining/summary.lengthInMeters/60);
  say('trip',(remaining/1609.344).toFixed(1)+' mi left · ~'+minutes+' min'+(replay?' · REPLAY':' · GPS ±'+Math.ceil(gpsAccuracy)+' m'));
- if(remaining&lt;20){message('Road route ends · verify gate');active=false;silence();speak('End of road route. Check the entrance.');return}
- const next=instructions.find(i=&gt;i.routeOffsetInMeters&gt;=progress);
+ if(remaining<20){message('Road route ends · verify gate');active=false;silence();speak('End of road route. Check the entrance.');return}
+ const next=instructions.find(i=>i.routeOffsetInMeters>=progress);
  if(!next){message('No further directions · check gate');return}
  const d=next.routeOffsetInMeters-progress;
- const dist=d&gt;1609?(d/1609.344).toFixed(1)+' miles':Math.max(10,Math.round(d*1.09361/10)*10)+' yards';
- message((d&lt;15?'':dist+' · ')+next.message);
- const lanes=sections.find(s=&gt;s.lanes?.length&amp;&amp;s.startPointIndex&lt;=m.j&amp;&amp;s.endPointIndex&gt;m.j)?.lanes;
- if(lanes?.some(l=&gt;l.follow))say('lanes',lanes.map(l=&gt;!l.follow?'–':l.follow.includes('LEFT')?'↖':l.follow.includes('RIGHT')?'↗':l.follow==='STRAIGHT'?'↑':'•').join(' '));
- const stage=d&lt;100?1:d&lt;450?2:0,key=next.routeOffsetInMeters+'-'+stage;
- if(stage&amp;&amp;key!==lastCue){lastCue=key;speak((d&gt;25?'In '+dist+'. ':'')+next.message)}
+ const dist=d>1609?(d/1609.344).toFixed(1)+' miles':Math.max(10,Math.round(d*1.09361/10)*10)+' yards';
+ message((d<15?'':dist+' · ')+next.message);
+ const lanes=sections.find(s=>s.lanes?.length&&s.startPointIndex<=m.j&&s.endPointIndex>m.j)?.lanes;
+ if(lanes?.some(l=>l.follow))say('lanes',lanes.map(l=>!l.follow?'–':l.follow.includes('LEFT')?'↖':l.follow.includes('RIGHT')?'↗':l.follow==='STRAIGHT'?'↑':'•').join(' '));
+ const stage=d<100?1:d<450?2:0,key=next.routeOffsetInMeters+'-'+stage;
+ if(stage&&key!==lastCue){lastCue=key;speak((d>25?'In '+dist+'. ':'')+next.message)}
 }
 let gpsAccuracy=0;
 function pauseGPS(s){if(replay)return;good=false;silence();say('gpsStatus',s);if(full()){message(s);say('trip','Guidance paused')}configure()}
 function onPosition(pos){
  const c=pos.coords;
- if(c.speed&gt;1.5)moving=true;else if(c.speed!==null&amp;&amp;c.speed&lt;.5)moving=false;
+ if(c.speed>1.5)moving=true;else if(c.speed!==null&&c.speed<.5)moving=false;
  if(replay){if(moving)stop();return}if(moving){picking=false;adding=false;}
- if(document.hidden||Date.now()-pos.timestamp&gt;15000||!Number.isFinite(c.accuracy)||c.accuracy&gt;40){pauseGPS('Weak or stale GPS · guidance paused');return}
+ if(document.hidden||Date.now()-pos.timestamp>15000||!Number.isFinite(c.accuracy)||c.accuracy>40){pauseGPS('Weak or stale GPS · guidance paused');return}
  good=true;lastPositionTime=pos.timestamp;gpsAccuracy=c.accuracy;gps=[c.latitude,c.longitude];
  say('gpsStatus','GPS ±'+Math.ceil(c.accuracy)+' m');configure();updateMarker(Number.isFinite(c.heading)?c.heading:0);
- if(follow&amp;&amp;(full()||(!active&amp;&amp;!gate&amp;&amp;!picking&amp;&amp;!adding&amp;&amp;!el('loadRoads').closest('details').open)))map.setView(gps,17,{animate:false});
+ if(follow&&(full()||(!active&&!gate&&!picking&&!adding&&!el('loadRoads').closest('details').open)))map.setView(gps,17,{animate:false});
  guide();
 }
 function startGPS(fill=true){
@@ -1226,30 +1226,30 @@ function startGPS(fill=true){
  if(fill){reset(false);el('start').value='Current GPS location'}
  if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
  good=false;setStatus('Waiting for GPS…');configure();
- gpsWatch=navigator.geolocation.watchPosition(p=&gt;{onPosition(p);if(good&amp;&amp;!active&amp;&amp;!calculating&amp;&amp;!gate)setStatus(el('gpsStatus').textContent)},()=&gt;{pauseGPS('GPS unavailable');setStatus('Allow location in your browser, then restart GPS')},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+ gpsWatch=navigator.geolocation.watchPosition(p=>{onPosition(p);if(good&&!active&&!calculating&&!gate)setStatus(el('gpsStatus').textContent)},()=>{pauseGPS('GPS unavailable');setStatus('Allow location in your browser, then restart GPS')},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
 }
-async function awake(){try{if(full()&amp;&amp;!document.hidden&amp;&amp;(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
-el('drive').onclick=()=&gt;{
+async function awake(){try{if(full()&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
+el('drive').onclick=()=>{
  if(!active||moving||!fresh())return;
- if(distance(gps,routePoints[0])&gt;100){setStatus('Start GPS and plan from your current position first');return}
+ if(distance(gps,routePoints[0])>100){setStatus('Start GPS and plan from your current position first');return}
  if(!confirm('Experimental. Set up while parked. Keep your usual sat nav. Never operate while moving. Check site access independently.'))return;
  document.body.classList.add('full');map.invalidateSize();map.setView(gps,17,{animate:false});awake();guide();
 };
-el('save').onclick=()=&gt;{try{dims();saveProfile()}catch(e){setStatus(e.message)}};
-el('gps').onclick=()=&gt;startGPS();el('plan').onclick=()=&gt;plan();el('stop').onclick=el('exit').onclick=stop;
-el('voice').onclick=()=&gt;{voice=!voice;silence();say('voice','Voice directions: '+(voice?'ON':'OFF'));if(voice)speak('Haul M eight voice on')};
-el('follow').onclick=()=&gt;{follow=!follow;say('follow','Follow my wagon: '+(follow?'ON':'OFF'))};
-for(const k of [...fields,'start','dest','adr','abnormal'])input(k).oninput=()=&gt;{reset(k==='dest');preview();setStatus('Check settings and calculate route')};
-setInterval(()=&gt;{if(!replay&amp;&amp;good&amp;&amp;!fresh())pauseGPS('GPS stale · guidance paused')},1000);
-document.addEventListener('visibilitychange',()=&gt;{if(document.hidden&amp;&amp;replay)stop();else if(document.hidden)pauseGPS('App in background · wait for GPS');else awake()});
+el('save').onclick=()=>{try{dims();saveProfile()}catch(e){setStatus(e.message)}};
+el('gps').onclick=()=>startGPS();el('plan').onclick=()=>plan();el('stop').onclick=el('exit').onclick=stop;
+el('voice').onclick=()=>{voice=!voice;silence();say('voice','Voice directions: '+(voice?'ON':'OFF'));if(voice)speak('Haul M eight voice on')};
+el('follow').onclick=()=>{follow=!follow;say('follow','Follow my wagon: '+(follow?'ON':'OFF'))};
+for(const k of [...fields,'start','dest','adr','abnormal'])input(k).oninput=()=>{reset(k==='dest');preview();setStatus('Check settings and calculate route')};
+setInterval(()=>{if(!replay&&good&&!fresh())pauseGPS('GPS stale · guidance paused')},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&replay)stop();else if(document.hidden)pauseGPS('App in background · wait for GPS');else awake()});
 preview();configure();
 const roads=L.layerGroup().addTo(map),notes=L.layerGroup().addTo(map);
 let zone,adding=false,localSigns=[];
 try{localSigns=JSON.parse(localStorage.getItem('hm6-signs')||'[]')}catch{}
 function classify(t){
  const entries=Object.entries(t);
- const weight=entries.filter(([k,v])=&gt;/^maxweight(rating)?(:hgv)?$/.test(k)&amp;&amp;/^[0-9]+(?:[.][0-9]+)?(?: t)?$/.test(v)).map(([k,v])=&gt;v.replace(/ t$/,'')+' t'+(k.includes('rating')?' plated':''));
- const condition=entries.filter(([k])=&gt;/^(hgv|maxweight|maxweightrating).*:conditional$/.test(k)).map(x=&gt;x[1]).join('; ');
+ const weight=entries.filter(([k,v])=>/^maxweight(rating)?(:hgv)?$/.test(k)&&/^[0-9]+(?:[.][0-9]+)?(?: t)?$/.test(v)).map(([k,v])=>v.replace(/ t$/,'')+' t'+(k.includes('rating')?' plated':''));
+ const condition=entries.filter(([k])=>/^(hgv|maxweight|maxweightrating).*:conditional$/.test(k)).map(x=>x[1]).join('; ');
  const labels=[...new Set(weight)];
  const access=[t.hgv,t.access,t.motor_vehicle,t.vehicle].includes('destination')||/^(none|yes)\\s*@\\s*\\(?destination\\)?$/i.test(condition)||/^destination\\s*@/i.test(condition);
  if(t.hgv==='no')labels.push('No HGV');
@@ -1258,37 +1258,37 @@ function classify(t){
  if(t.hgv==='discouraged')labels.push('Unsuitable for HGV');
  if(/(do not|don.t) (follow|use) (your )?sat[ -]?nav/i.test([t.description,t.traffic_sign,t.note].join(' ')))labels.push('Do not follow sat nav');
  if(condition)labels.push('Conditional · '+condition);
- if(!labels.length&amp;&amp;/622/.test(t.traffic_sign||''))labels.push('Weight sign · check locally');
- if(!labels.length&amp;&amp;entries.some(([k])=&gt;/^maxweight/.test(k)))labels.push('Weight condition · check sign');
- return {text:labels.join(' · '),red:t.hgv==='no'||(weight.length&gt;0&amp;&amp;!access&amp;&amp;!condition&amp;&amp;!labels.includes('Delivery condition'))};
+ if(!labels.length&&/622/.test(t.traffic_sign||''))labels.push('Weight sign · check locally');
+ if(!labels.length&&entries.some(([k])=>/^maxweight/.test(k)))labels.push('Weight condition · check sign');
+ return {text:labels.join(' · '),red:t.hgv==='no'||(weight.length>0&&!access&&!condition&&!labels.includes('Delivery condition'))};
 }
 function badge(layer,text,red){
  const node=document.createElement('span');node.textContent=text;
- layer.bindTooltip(node,{permanent:map.getZoom()&gt;=16,direction:'auto',className:red?'limit':'caution'});
- layer.on('click',()=&gt;layer.openTooltip());
+ layer.bindTooltip(node,{permanent:map.getZoom()>=16,direction:'auto',className:red?'limit':'caution'});
+ layer.on('click',()=>layer.openTooltip());
 }
 function area(){
  const info=!zone?'Side-road data not loaded':!zone.contains(map.getCenter())?'Outside checked area':zone.status;
  say('roadInfo',info+' · Coverage incomplete. Check signs.');
  say('areaLabel',info+' · Check signs');
- for(const group of [roads,notes])group.eachLayer(l=&gt;{const t=l.getTooltip();if(t){t.options.permanent=map.getZoom()&gt;=16;if(t.options.permanent)l.openTooltip();else l.closeTooltip()}});
+ for(const group of [roads,notes])group.eachLayer(l=>{const t=l.getTooltip();if(t){t.options.permanent=map.getZoom()>=16;if(t.options.permanent)l.openTooltip();else l.closeTooltip()}});
 }
 map.on('moveend',area);
-map.attributionControl.addAttribution('&lt;a href="https://www.openstreetmap.org/copyright"&gt;© OpenStreetMap contributors&lt;/a&gt;');
-el('loadRoads').onclick=async()=&gt;{
+map.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>');
+el('loadRoads').onclick=async()=>{
  if(moving||full())return;
- if(map.getZoom()&lt;14){say('roadInfo','Zoom in on the site first.');return}
+ if(map.getZoom()<14){say('roadInfo','Zoom in on the site first.');return}
  const c=map.getCenter();el('loadRoads').disabled=true;roads.clearLayers();zone=null;
  say('roadInfo','Looking up the area…');
  try{
- const res=await fetch('/roads?lat='+c.lat.toFixed(3)+'&amp;lon='+c.lng.toFixed(3),{signal:AbortSignal.timeout(18000)});
+ const res=await fetch('/roads?lat='+c.lat.toFixed(3)+'&lon='+c.lng.toFixed(3),{signal:AbortSignal.timeout(18000)});
  const d=await res.json();if(!res.ok)throw Error();
  const [s,w,n,e]=d.box;zone=L.latLngBounds([s,w],[n,e]);
  for(const item of d.elements){
  const t=item.tags||{},a=classify(t);if(!a.text)continue;
  const color=a.red?'#d82137':'#f38a06';
  let layer;
- if(item.geometry?.length&gt;1)layer=L.polyline(item.geometry.map(p=&gt;[p.lat,p.lon]),{color,weight:6,opacity:.88}).addTo(roads);
+ if(item.geometry?.length>1)layer=L.polyline(item.geometry.map(p=>[p.lat,p.lon]),{color,weight:6,opacity:.88}).addTo(roads);
  else if(Number.isFinite(item.lat))layer=L.circleMarker([item.lat,item.lon],{color,radius:6}).addTo(roads);
  if(layer)badge(layer,(t.name?t.name+' · ':'')+a.text,a.red);
  }
@@ -1304,45 +1304,35 @@ function showSigns(){
  badge(dot,'My note · '+sign.text,sign.red);
  }
 }
-el('addSign').onclick=()=&gt;{if(moving||full())return;picking=false;adding=true;say('driveBanner','Tap sign location · parked only');el('driveBanner').scrollIntoView()};
-map.on('click',e=&gt;{
+el('addSign').onclick=()=>{if(moving||full())return;picking=false;adding=true;say('driveBanner','Tap sign location · parked only');el('driveBanner').scrollIntoView()};
+map.on('click',e=>{
  if(!adding||moving||full())return;
  adding=false;const text=val('signType');if(!confirm('Save local note here? '+text))return;
  localSigns.push({text,p:[e.latlng.lat,e.latlng.lng],red:text==='7.5 t limit'});
  try{localStorage.setItem('hm6-signs',JSON.stringify(localSigns))}catch{say('roadInfo','Session only')}
  showSigns();configure();
 });
-el('undoSign').onclick=()=&gt;{if(!moving&amp;&amp;!full()&amp;&amp;localSigns.length&amp;&amp;confirm('Remove your last sign note?')){localSigns.pop();showSigns();try{localStorage.setItem('hm6-signs',JSON.stringify(localSigns))}catch{}}};
+el('undoSign').onclick=()=>{if(!moving&&!full()&&localSigns.length&&confirm('Remove your last sign note?')){localSigns.pop();showSigns();try{localStorage.setItem('hm6-signs',JSON.stringify(localSigns))}catch{}}};
 showSigns();area();
 
-el('replay').onclick=()=&gt;{
+el('replay').onclick=()=>{
  if(!active||moving||full())return;
  document.body.classList.add('full');map.invalidateSize();
  say('progress','SIMULATION · PARKED REPLAY · UP TO 8×');
  speak('Parked replay. Simulated positions.');
  sim=0;const length=offsets.at(-1);
- replay=setInterval(()=&gt;{
+ replay=setInterval(()=>{
  if(moving||document.hidden){stop();return}
- let j=1;while(j&lt;offsets.length-1&amp;&amp;offsets[j]&lt;sim)j++;
+ let j=1;while(j<offsets.length-1&&offsets[j]<sim)j++;
  const frac=(sim-offsets[j-1])/(offsets[j]-offsets[j-1]||1);
- const p=routePoints[j-1].map((x,k)=&gt;x+(routePoints[j][k]-x)*frac);
+ const p=routePoints[j-1].map((x,k)=>x+(routePoints[j][k]-x)*frac);
  const angle=Math.atan2((routePoints[j][1]-routePoints[j-1][1])*Math.cos(rad(p[0])),routePoints[j][0]-routePoints[j-1][0])*180/Math.PI;
  const previous=gps;gps=p;updateMarker(angle);map.setView(p,17,{animate:false});guide();gps=previous;
- if(!active||sim&gt;=length){clearInterval(replay);say('trip','Replay complete · end test to return');return}
+ if(!active||sim>=length){clearInterval(replay);say('trip','Replay complete · end test to return');return}
  sim=Math.min(length,sim+Math.min(40,length/Math.max(1,summary.travelTimeInSeconds)*2));
  },250);
 };
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;`;
+</script>
+</body>
+</html>`;
 // End HaulM8 V6
-</textarea></details><p>Parked check • Save My Truck in tonnes, choose a destination, check the pin and calculate. Use Replay before trying GPS. Retain your usual HGV sat nav. No verified bridge alerts. Optional what3words lookup needs the W3W_API_KEY secret.</p><script>
-async function copyAll(){
-const field=document.getElementById('src'),more=document.getElementById('more'),note=document.getElementById('note');
-let ok=false;
-try{await navigator.clipboard.writeText(field.value);ok=true}catch{
-more.open=true;field.focus();field.select();field.setSelectionRange(0,field.value.length);try{ok=document.execCommand('copy')}catch{}
-}
-more.open=!ok;note.textContent=ok?'Copied. Now open GitHub.':'Select all in the code box below, then Copy.';
-}
-</script></html>
