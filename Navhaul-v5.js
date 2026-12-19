@@ -1,7 +1,10 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
+    env = {
+      ...env,
+      W3W_API_KEY: env.WHAT3WORDS_API_KEY || env.W3W_API_KEY
+    };
     const json = (data, status = 200) =>
       Response.json(data, {
         status,
