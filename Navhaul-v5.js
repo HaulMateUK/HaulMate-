@@ -780,7 +780,7 @@ const HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HaulM8 V6</title>
+<title>HaulM8 V6.1</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -825,10 +825,14 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 #exit{bottom:18px;right:12px;width:auto;padding:12px 20px}
 .leaflet-tooltip{font-weight:bold;color:#0a192b}
 @media(min-width:850px){body:not(.full) #map{position:fixed;left:420px;top:0;right:0;bottom:0;height:100dvh}body:not(.full) :is(header,.panel,#driveBanner){width:420px;margin:0}}
-.leaflet-tooltip.limit,.leaflet-tooltip.caution{font:700 11px system-ui;max-width:160px;white-space:normal;border:2px solid white;border-radius:7px;background:#b31527;color:white}.leaflet-tooltip.caution{background:#ffbd43;color:#291701}summary{font-weight:700;cursor:pointer}#areaLabel{font-size:11px;color:#ffcd78}</style>
+.leaflet-tooltip.limit,.leaflet-tooltip.caution{font:700 11px system-ui;max-width:160px;white-space:normal;border:2px solid white;border-radius:7px;background:#b31527;color:white}.leaflet-tooltip.caution{background:#ffbd43;color:#291701}summary{font-weight:700;cursor:pointer}#areaLabel{font-size:11px;color:#ffcd78}#truckHeight [hidden]{display:none!important}
+#truckHeight{margin:12px 0}
+#truckHeight small{display:block;margin:4px 0 8px}
+#truckHeight .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+</style>
 </head>
 <body>
-<header><strong><i>➤</i> HAULM8</strong><small>V6 &nbsp; / &nbsp; PRIVATE TEST</small></header>
+<header><strong><i>➤</i> HAULM8</strong><small>V6.1 &nbsp; / &nbsp; PRIVATE TEST</small></header>
 <div id="driveBanner">PARKED SETUP ONLY · GPS NOT STARTED</div>
 <div id="hud"><small id="progress">EXPERIMENTAL · USE APPROVED HGV NAV</small><div id="turn"></div><div id="lanes"></div><div id="trip"></div><div id="areaLabel"></div></div>
 <div id="map"></div>
@@ -894,12 +898,14 @@ button:disabled{opacity:.45}#stop,#exit{background:#913936}#gateInfo,#conversion
 <option value="56">56 mph</option>
 </select>
 
+<section id="truckHeight">
+<label for="units">Vehicle height</label>
+<small>Highest point including trailer and load, if fitted.</small>
+<select id="units" aria-label="Vehicle height format"><option value="ft">Feet &amp; inches</option><option value="m">Metres</option></select>
+<div id="imperial" class="grid"><label>Feet<input type="number" min="1" step="1" inputmode="numeric" id="feet"></label><label>Inches<input type="number" min="0" max="11.99" step="0.01" inputmode="decimal" id="inches"></label></div>
+<label id="metric" hidden>Metres<input id="vehicleHeight" type="number" step="0.01" min="0" inputmode="decimal" placeholder="4.5"></label>
+</section>
 <div class="grid">
-<label>Height unit<select id="units"><option value="m">Metres</option><option value="ft">Feet &amp; inches</option></select></label>
-<div id="imperial" hidden><label>Feet<input type="number" id="feet"></label><label>Inches<input type="number" step="0.1" id="inches"></label></div>
-<label id="metric">Height (m)
-<input id="vehicleHeight" type="number" step="0.01" min="0" placeholder="4.5">
-</label>
 <label>Width (m)
 <input id="vehicleWidth" type="number" step="0.01" min="0" placeholder="2.55">
 </label>
@@ -1129,8 +1135,15 @@ function dims(){
  if(!(h>0&&h<=6&&a.vehicleWidth>0&&a.vehicleWidth<=5&&a.vehicleLength>0&&a.vehicleLength<=40&&Number.isInteger(a.vehicleNumberOfAxles)&&a.vehicleNumberOfAxles>=2&&a.vehicleNumberOfAxles<=20))throw Error('Check height, width, length and axles under My Truck');
  return a;
 }
+function syncHeight(){
+ const ft=val('units')==='ft';
+ el('imperial').hidden=!ft;
+ el('metric').hidden=ft;
+ for(const id of ft?['vehicleHeight']:['feet','inches'])el(id).value='';
+}
+syncHeight();
 function preview(){
- const ft=val('units')==='ft';el('imperial').hidden=!ft;el('metric').hidden=ft;
+ syncHeight();
  el('specialFields').classList.toggle('hidden',!el('adr').checked&&!el('abnormal').checked);
  try{const a=dims();say('conversion','Routing height '+a.vehicleHeight.toFixed(2)+' m · '+a.vehicleWeight.toLocaleString('en-GB')+' kg')}catch(e){say('conversion',e.message)}
 }
@@ -1335,4 +1348,4 @@ el('replay').onclick=()=>{
 </script>
 </body>
 </html>`;
-// End HaulM8 V6
+// End HaulM8 V6.1
